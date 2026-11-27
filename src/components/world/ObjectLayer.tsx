@@ -123,7 +123,9 @@ export function ObjectLayer({
   const world = useWorld();
   if (!world) return null;
   const anchored = new Set(world.room.anchors.map((a) => a.id));
-  const modo = (o: StageOption): Modo => (toolOpen ? "tira" : anchored.has(o.id) ? "escena" : "bandeja");
+  // En un celular, si el apartado lo pide, todas las opciones van a la bandeja (los objetos siguen a la vista)
+  const enBandeja = world.small && !!world.room.bandejaEnCelular;
+  const modo = (o: StageOption): Modo => (toolOpen ? "tira" : anchored.has(o.id) && !enBandeja ? "escena" : "bandeja");
   const row = options.some((o) => modo(o) !== "escena");
   return (
     // Una sola lista, en el orden de importancia de hoy (así también recorre el teclado); los botones de la escena
@@ -134,7 +136,7 @@ export function ObjectLayer({
       data-world-tray={!toolOpen && row ? "" : undefined}
       className={`no-scrollbar pointer-events-none fixed inset-x-0 z-30 flex snap-x gap-2 overflow-x-auto px-3 sm:px-6 lg:px-10 ${
         toolOpen ? "top-[calc(env(safe-area-inset-top,0px)+4rem)] lg:top-[4.5rem]" : "bottom-[calc(max(12px,env(safe-area-inset-bottom))+5.75rem)]"
-      }`}
+      } ${!toolOpen && enBandeja ? "flex-wrap justify-center" : ""}`}
     >
       {toolOpen && (
         <button

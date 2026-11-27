@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { FAMILIES, GLASS_LABEL, INGREDIENT_BY_ID, RECIPES, type Family, type Origin } from "@/data/drinks";
 import { analyzeGlass, missingFor } from "@/lib/bar";
@@ -19,6 +19,16 @@ export default function Recetario({ pantry, onPick }: { pantry: Set<string>; onP
   const [q, setQ] = useState("");
   const [family, setFamily] = useState<Family | "all">("all");
   const [origin, setOrigin] = useState<Origin | "all">("all");
+  // Se dibujan primero las tarjetas que se ven y el resto en el cuadro siguiente: abrir la carta no traba el toque
+  const [todas, setTodas] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const raf = requestAnimationFrame(() => (t = window.setTimeout(() => setTodas(true), 0)));
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+    };
+  }, []);
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -61,7 +71,7 @@ export default function Recetario({ pantry, onPick }: { pantry: Set<string>; onP
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {list.map((r) => {
+        {(todas ? list : list.slice(0, 9)).map((r) => {
           const a = analyzeGlass(r.spec, r.method, r.glass);
           const missing = pantry.size > 0 ? missingFor(r, pantry).length : null;
           return (

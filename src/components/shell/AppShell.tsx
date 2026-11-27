@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Disc3, GlassWater, Gamepad2, Radio, Sofa, Spade, Volume2, VolumeX, WifiOff, X } from "lucide-react";
 import MusicDock from "@/components/music/MusicDock";
+import SoundScape from "@/components/music/SoundScape";
 import { useActiveCode } from "@/lib/useActiveCode";
 import { SOLO, useCarreteStore } from "@/store/useCarreteStore";
 import { syncStatus } from "@/lib/syncStatus";
@@ -175,6 +176,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* El reproductor de la noche: vive aquí para que la música no se corte al cambiar de apartado */}
       <MusicDock />
+      <SoundScape />
       {hasRoom && <LiveNudge code={code} />}
       {hasRoom && <CheersOverlay code={code} />}
 

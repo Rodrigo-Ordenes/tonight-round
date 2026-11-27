@@ -49,4 +49,6 @@ export interface WorldAnchor {
 export interface WorldRoom extends WorldMap {
   viewpoints: Readonly<Record<string, Viewpoint>>;
   anchors: readonly WorldAnchor[];
+  /** En pantallas chicas los botones van a la bandeja de abajo (cuando los objetos quedan muy juntos en vertical) */
+  bandejaEnCelular?: boolean;
 }

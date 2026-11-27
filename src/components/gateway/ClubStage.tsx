@@ -19,7 +19,7 @@ const ClubScene = dynamic(() => import("./club3d/ClubScene"), { ssr: false, load
 const N = ZONAS_CLUB.length;
 /** Cuánto scroll pide cada estación (calle → adentro → zona), en altos de pantalla */
 const TRAVEL = 0.9;
-const SOUND_KEY = "tonight_club_sound";
+import { SOUND_EVENT, SOUND_KEY } from "@/components/music/SoundScape";
 const mod = (i: number) => ((i % N) + N) % N;
 
 function saludo(hour: number) {
@@ -583,7 +583,8 @@ export default function ClubStage({
       window.removeEventListener("keydown", go);
     };
   }, [sound, visible]);
-  useEffect(() => () => clubAudio.stop(), []);
+  // Al volver a la entrada suena el club (si venía del casino); al salir, el sonido sigue: lo toma SoundScape
+  useEffect(() => clubAudio.setStyle("club"), []);
   const toggleSound = () => {
     const on = !sound;
     setSound(on);
@@ -592,6 +593,7 @@ export default function ClubStage({
     } catch {
       /* sin almacenamiento: solo por esta visita */
     }
+    window.dispatchEvent(new Event(SOUND_EVENT));
     if (on) void clubAudio.start().catch(() => undefined);
   };
 

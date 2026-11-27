@@ -11,6 +11,26 @@ import { ZONAS_CLUB } from "./zonas";
 const BPM = 118;
 const SPB = 60 / BPM;
 const STEP = SPB / 4;
+// El casino: un lounge de jazz suave, a 96 BPM y con swing (ii–V–I en fa y un turnaround)
+const SPB_CASINO = 60 / 96;
+const STEP_CASINO = SPB_CASINO / 4;
+const SWING = 0.18;
+const CASINO_CHORDS = [
+  [196, 233.08, 293.66, 349.23], // Sol m7
+  [130.81, 164.81, 233.08, 293.66], // Do 7
+  [174.61, 220, 261.63, 329.63], // Fa maj7
+  [146.83, 185, 220, 261.63], // Re 7
+];
+// Bajo caminante: una nota por tiempo, de la raíz a una nota que lleva al acorde que sigue
+const CASINO_WALK = [
+  [98, 116.54, 146.83, 123.47],
+  [65.41, 82.41, 98, 110],
+  [87.31, 110, 130.81, 138.59],
+  [73.42, 92.5, 110, 103.83],
+];
+
+/** Qué suena: el house del club (entrada, pista, bar y sala) o el lounge del casino */
+export type ClubStyle = "club" | "casino";
 // Am – F – C – G: raíces del bajo (Hz) y acordes de los colchones
 const ROOTS = [55, 43.65, 65.41, 49];
 const CHORDS = [
@@ -40,6 +60,10 @@ class ClubAudio {
   private depth = 0;
   private zone = 0;
   private yaw = 0;
+  private style: ClubStyle = "club";
+  /** El estilo que entra en el próximo compás (el cambio es un fundido, nunca un corte) */
+  private wanted: ClubStyle = "club";
+  private switching = 0;
 
   private build() {
     const ctx = new AudioContext();
@@ -103,9 +127,23 @@ class ClubAudio {
     }, 700);
   }
 
+  /** Cambia entre el house del club y el lounge del casino: baja, cambia en el compás siguiente y vuelve a subir */
+  setStyle(style: ClubStyle) {
+    if (style === this.wanted) return;
+    this.wanted = style;
+    if (!this.ctx || !this.on) {
+      this.style = style;
+      return;
+    }
+    const now = this.ctx.currentTime;
+    this.out.gain.cancelScheduledValues(now);
+    this.out.gain.setTargetAtTime(0.0001, now, 0.25);
+    this.switching = now + 0.9;
+  }
+
   /** Pulso actual en tiempos de negra (con decimales). Sin sonido, un reloj interno al mismo tempo */
   beat(nowMs: number) {
-    if (this.on && this.ctx) return Math.max(0, (this.ctx.currentTime - this.origin) / SPB);
+    if (this.on && this.ctx) return Math.max(0, (this.ctx.currentTime - this.origin) / (this.style === "casino" ? SPB_CASINO : SPB));
     return nowMs / 1000 / SPB;
   }
 
@@ -127,8 +165,10 @@ class ClubAudio {
     // Adentro, la música viene de la cabina: suena a la derecha o a la izquierda según el giro, y más opaca de espaldas
     const rel = DJ_ANGLE + this.yaw;
     const front = (1 + Math.cos(rel)) / 2;
-    const cut = 260 * Math.pow(4800 / 260, inside) * (1 + dj * 2.2) * (1 - inside * 0.35 * (1 - front));
-    const gain = (0.5 + inside * 0.4 + dj * 0.35) * 0.42 * (1 - inside * 0.25 * (1 - front));
+    const casino = this.style === "casino";
+    if (this.wanted !== this.style) return; // en pleno cambio de estilo: el fundido manda
+    const cut = casino ? 6200 : 260 * Math.pow(4800 / 260, inside) * (1 + dj * 2.2) * (1 - inside * 0.35 * (1 - front));
+    const gain = casino ? 0.34 : (0.5 + inside * 0.4 + dj * 0.35) * 0.42 * (1 - inside * 0.25 * (1 - front));
     const now = this.ctx.currentTime;
     const changed = Math.abs(cut - this.lastSet.cut) / Math.max(1, this.lastSet.cut) > 0.03 || Math.abs(gain - this.lastSet.gain) > 0.01 || Math.abs(rel - this.lastSet.rel) > 0.05;
     if (!force && (!changed || now - this.lastSet.at < 0.08)) return;
@@ -142,8 +182,22 @@ class ClubAudio {
     const ctx = this.ctx;
     if (!ctx) return;
     while (this.next < ctx.currentTime + 0.12) {
-      this.play(this.step, this.next);
-      this.next += STEP;
+      // El estilo cambia al empezar un compás, cuando el fundido de salida ya bajó el volumen
+      if (this.step % 16 === 0 && this.wanted !== this.style && this.next >= this.switching) {
+        this.style = this.wanted;
+        this.step = 0;
+        this.origin = this.next;
+        this.apply(true);
+      }
+      if (this.style === "casino") {
+        // Swing: las corcheas a contratiempo se atrasan un poco
+        const s = this.step % 16;
+        this.playCasino(this.step, this.next + (s % 4 === 2 ? STEP_CASINO * SWING * 2 : 0));
+        this.next += STEP_CASINO;
+      } else {
+        this.play(this.step, this.next);
+        this.next += STEP;
+      }
       this.step++;
     }
   }
@@ -158,6 +212,70 @@ class ClubAudio {
     // Bajo en los contratiempos, con un salto de octava al final del compás
     if (s === 2 || s === 6 || s === 10 || s === 14 || s === 15) this.bass(t, ROOTS[bar] * (s === 15 ? 2 : 1), s === 15 ? STEP * 0.9 : STEP * 1.6);
     if (s === 0) this.pad(t, CHORDS[bar], SPB * 4);
+  }
+
+  /** El lounge del casino: bombo suave, platillo con swing, bajo caminante, piano eléctrico y alguna ficha en la mesa */
+  private playCasino(step: number, t: number) {
+    const s = step % 16;
+    const bar = Math.floor(step / 16) % 4;
+    if (s === 0 || s === 8) this.kickSoft(t);
+    // Platillo: los tiempos y el «y» swing del 2 y del 4
+    if (s % 4 === 0 || s === 6 || s === 14) this.noiseHit(t, "highpass", 5200, 0.6, s % 4 === 0 ? 0.07 : 0.045, 0.22, 0.25);
+    if (s === 4 || s === 12) this.noiseHit(t, "bandpass", 2200, 0.5, 0.05, 0.12, 0.3); // escobilla en 2 y 4
+    if (s % 4 === 0) this.walk(t, CASINO_WALK[bar][s / 4], STEP_CASINO * 3.6);
+    if (s === 0 || (s === 10 && bar % 2 === 1)) this.keys(t, CASINO_CHORDS[bar], s === 0 ? SPB_CASINO * 2.2 : SPB_CASINO * 1.2);
+    // De vez en cuando, una ficha que cae en una mesa del fondo
+    if (s === 7 && Math.random() < 0.22) for (const k of [0, 0.05]) this.noiseHit(t + k, "bandpass", 3000 + Math.random() * 600, 1.4, 0.05, 0.04, 0.4);
+  }
+
+  private kickSoft(t: number) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.1);
+    this.env(g, t, 0.42, 0.006, 0.3);
+    o.connect(g).connect(this.bus);
+    o.start(t);
+    o.stop(t + 0.4);
+  }
+
+  private walk(t: number, freq: number, dur: number) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    o.type = "triangle";
+    o.frequency.value = freq;
+    const g = ctx.createGain();
+    this.env(g, t, 0.36, 0.01, dur);
+    o.connect(g).connect(this.bus);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  private keys(t: number, chord: number[], dur: number) {
+    const ctx = this.ctx!;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(this.bus);
+    const s = ctx.createGain();
+    s.gain.value = 0.7;
+    g.connect(s).connect(this.send);
+    for (const hz of chord) {
+      // Piano eléctrico: una senoidal con un armónico corto que le da el golpe
+      for (const [mult, type] of [[1, "sine"], [2, "triangle"]] as const) {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.value = hz * mult;
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(mult === 1 ? 1 : 0.35, t);
+        if (mult === 2) og.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+        o.connect(og).connect(g);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+      }
+    }
   }
 
   private env(g: GainNode, t: number, peak: number, attack: number, decay: number) {
