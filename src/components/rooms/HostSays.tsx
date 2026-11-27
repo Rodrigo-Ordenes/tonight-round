@@ -67,7 +67,7 @@ export default function HostSays({ lines, className = "", size = "md", tone = "n
       <p
         className={`host-bubble relative mb-3 max-w-[24rem] rounded-2xl rounded-bl-md border px-4 py-3 text-sm font-semibold leading-snug backdrop-blur-md sm:text-base ${
           tone === "casino"
-            ? "border-[#D4AF37]/45 bg-[#07231B]/80 text-[#F5F0E6] shadow-[0_12px_40px_-12px_rgba(212,175,55,0.5)]"
+            ? "border-[#D4AF37]/45 bg-[#170507]/80 text-[#F5F0E6] shadow-[0_12px_40px_-12px_rgba(212,175,55,0.5)]"
             : "border-indigo-300/25 bg-night-950/70 text-indigo-50 shadow-[0_12px_40px_-12px_rgba(103,170,255,0.45)]"
         }`}
       >

@@ -33,7 +33,7 @@ function Simbolo({ id, size, lit = false }: { id: FrutaId; size: "sm" | "md" | "
       {id === "logo" ? (
         <span className="flex flex-col items-center">
           <BrandMark className={size === "lg" ? "h-12 w-12" : size === "md" ? "h-9 w-9" : "h-6 w-6"} />
-          <span className="font-led text-[0.55rem] font-black tracking-[0.18em] text-indigo-100">COMODÍN</span>
+          <span className="font-led text-[0.55rem] font-black tracking-[0.18em] text-amber-100">COMODÍN</span>
         </span>
       ) : id === "siete" ? (
         <span className={`font-led font-black text-[#F3D98F] [text-shadow:0_0_14px_rgba(228,184,83,0.9)] ${txt}`}>7</span>
@@ -143,13 +143,13 @@ export default function FrutillitaMachine({
       <div className="flex gap-1.5">
         <Led label="APUESTA" value={lines * bet} />
         <Led label="PAGA" value={phase === "idle" ? 0 : paid} color="text-[#F3D98F]" />
-        {credits !== undefined && <Led label="CRÉDITOS" value={credits} color="text-indigo-100" />}
+        {credits !== undefined && <Led label="CRÉDITOS" value={credits} color="text-amber-100" />}
       </div>
       {/* Marquesina */}
-      <div className="slot-marquee relative my-2 flex items-center justify-center gap-2 rounded-xl border border-indigo-400/40 px-4 py-1.5">
+      <div className="slot-marquee relative my-2 flex items-center justify-center gap-2 rounded-xl border border-amber-300/50 px-4 py-1.5">
         <span className="text-xl">🍓</span>
         <span className={`font-display font-black tracking-wide text-white [text-shadow:0_0_14px_rgba(185,62,243,0.9)] ${tv ? "text-tv-md" : "text-lg sm:text-2xl"}`}>La Frutillita</span>
-        <span className="font-led text-[0.6rem] font-bold tracking-[0.2em] text-indigo-200/80">TONIGHT</span>
+        <span className="font-led text-[0.6rem] font-bold tracking-[0.2em] text-amber-200/80">TONIGHT</span>
       </div>
 
       {/* Rodillos con las líneas numeradas a los costados */}
@@ -328,7 +328,7 @@ function LaVuelta({ result, tv, onPaid, onEnd, skippable = false }: { result: Fr
         {/* El centro: título, mini-máquina de 4 rodillos y lo acumulado */}
         <div className="absolute inset-[22%] flex flex-col items-center justify-center gap-2 text-center">
           <span className={`font-display font-black text-white [text-shadow:0_0_16px_rgba(185,62,243,0.95)] ${tv ? "text-tv-md" : "text-lg sm:text-xl"}`}>La vuelta</span>
-          <span className="font-led text-[0.6rem] font-bold tracking-[0.2em] text-indigo-200/80">
+          <span className="font-led text-[0.6rem] font-bold tracking-[0.2em] text-amber-200/80">
             RONDA {v?.ronda ?? 1} · VUELTA {k + 1}
           </span>
           <div className="flex gap-1 rounded-lg bg-[#0b1030] p-1 ring-1 ring-[#E4B853]/50">

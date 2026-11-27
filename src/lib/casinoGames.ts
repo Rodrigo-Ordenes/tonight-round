@@ -101,10 +101,10 @@ export function jackpotMachines(seed: number): { machine: string; points: number
 
 /** Orden real de los números en el cilindro europeo */
 export const WHEEL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
-/** Colores de casino de verdad: los «rojos» del paño clásico van en morado (nada rojo en Tonight), los negros en negro y el cero en verde */
+/** Colores de casino de verdad: rojo, negro y el cero verde, como en el paño clásico (en el casino el rojo es de las mesas y las fichas, nunca de una pérdida) y el cero en verde */
 const UV_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-export type RouletteColor = "verde" | "morado" | "negro";
-export const rouletteColor = (n: number): RouletteColor => (n === 0 ? "verde" : UV_NUMBERS.has(n) ? "morado" : "negro");
+export type RouletteColor = "verde" | "rojo" | "negro";
+export const rouletteColor = (n: number): RouletteColor => (n === 0 ? "verde" : UV_NUMBERS.has(n) ? "rojo" : "negro");
 
 export function rouletteNumber(seed: number): number {
   return Math.floor(rng(seed, 44)() * 37);
@@ -112,7 +112,7 @@ export function rouletteNumber(seed: number): number {
 
 /** Apuestas de fichas (sin plata): cada participante elige una */
 export const ROULETTE_BETS = [
-  { id: "morado", label: "Morado", pays: 10 },
+  { id: "rojo", label: "Rojo", pays: 10 },
   { id: "negro", label: "Negro", pays: 10 },
   { id: "par", label: "Par", pays: 10 },
   { id: "impar", label: "Impar", pays: 10 },
@@ -126,7 +126,7 @@ export function rouletteWins(bet: string, n: number): boolean {
   if (bet === "cero") return n === 0;
   if (/^n\d{1,2}$/.test(bet)) return n === Number(bet.slice(1));
   if (n === 0) return false;
-  if (bet === "morado" || bet === "negro") return rouletteColor(n) === bet;
+  if (bet === "rojo" || bet === "negro") return rouletteColor(n) === bet;
   if (bet === "par") return n % 2 === 0;
   if (bet === "impar") return n % 2 === 1;
   if (bet === "d1") return n <= 12;
@@ -147,7 +147,7 @@ export function rouletteBet(id: string): { id: string; label: string; pays: numb
   return { ...b, odds: b.id === "cero" ? 35 : b.pays === 20 ? 2 : 1 };
 }
 
-/** Las fichas de un jugador viajan juntas en su voto: «morado.n17.d2» (una ficha por apuesta, hasta 5) */
+/** Las fichas de un jugador viajan juntas en su voto: «rojo.n17.d2» (una ficha por apuesta, hasta 5) */
 export const MAX_FICHAS_RULETA = 5;
 export const parseRouletteBets = (value: string) =>
   value

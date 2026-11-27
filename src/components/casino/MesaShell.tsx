@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import RoomVideo from "@/components/rooms/RoomVideo";
 import HostSays from "@/components/rooms/HostSays";
 import { warmAudio } from "@/components/rooms/sfx";
+import { useWorld } from "@/components/world/WorldProvider";
 
 /**
  * La mesa a pantalla completa: llegas directo y quedas sentado en ella. Detrás, el salón del casino desenfocado; arriba,
@@ -30,6 +31,9 @@ export default function MesaShell({
 }) {
   // En la mesa todo suena (cartas, fichas, la bola): el audio se prepara antes de la primera jugada
   useEffect(() => warmAudio(), []);
+  // Con el casino en 3D estás sentado de verdad: detrás de la mesa se ve el piso desde tu silla (no el video)
+  const world = useWorld();
+  const sentado = !!world && world.level > 0;
   return (
     <section
       aria-labelledby={`mesa-${id}`}
@@ -37,12 +41,16 @@ export default function MesaShell({
       className="mesa-casino theme-casino relative isolate -mt-[calc(4.75rem+env(safe-area-inset-top,0px))] min-h-[100svh] overflow-hidden lg:-mt-24"
       style={{ width: "100vw", marginLeft: "calc(50% - 50vw)" }}
     >
-      <RoomVideo name="juegos" veil="casino-full" className="mesa-salon" />
+      {sentado ? (
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_10%,rgba(11,4,5,0.15),rgba(11,4,5,0.78)_62%,rgba(11,4,5,0.94))]" />
+      ) : (
+        <RoomVideo name="juegos" veil="casino-full" className="mesa-salon" />
+      )}
       <div aria-hidden className="mesa-lamp pointer-events-none absolute inset-0" />
       <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col gap-3 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+6.5rem)] pt-[calc(env(safe-area-inset-top,0px)+4.25rem)] sm:px-6 lg:pt-20">
         <header className="flex items-center justify-between gap-3">
-          <Link href="/casino" className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#07231B]/70 px-3.5 text-sm font-semibold text-[#F5F0E6] backdrop-blur-md transition-colors hover:border-[#ECC85F]/70">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> El casino
+          <Link href="/casino" className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#170507]/70 px-3.5 text-sm font-semibold text-[#F5F0E6] backdrop-blur-md transition-colors hover:border-[#ECC85F]/70">
+            <ArrowLeft className="h-4 w-4" aria-hidden /> {sentado ? "Levantarse" : "El casino"}
           </Link>
           <h1 id={`mesa-${id}`} className="display casino-title truncate text-center text-2xl sm:text-4xl">
             {title}

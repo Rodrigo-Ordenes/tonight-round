@@ -9,7 +9,7 @@ import { WHEEL_SPIN_MS } from "./tiempos";
 
 /*
  * La ruleta en 3D (three.js): tazón de madera con filo de oro, pista de la bola con sus rombos, el cilindro con los 37
- * bolsillos (morado, negro y el cero verde) separados por trastes de oro, el cono y la torreta cromada, y una bola de
+ * bolsillos (rojo, negro y el cero verde) separados por trastes de oro, el cono y la torreta cromada, y una bola de
  * marfil. Al girar, el cilindro va hacia un lado y la bola hacia el otro, rodando por la pista; va perdiendo velocidad,
  * baja en espiral, salta en los trastes y cae en el bolsillo del número (el mismo que decide la lógica). Reflejos de
  * un ambiente armado con luces propias (nada se baja de afuera: la CSP no lo permite).
@@ -19,7 +19,7 @@ const N = WHEEL_ORDER.length;
 const STEP = (Math.PI * 2) / N;
 const R_POCKET = 0.72;
 const R_TRACK = 1.02;
-const POCKET_HEX: Record<string, string> = { verde: "#0E6B43", morado: "#6A1E92", negro: "#121217" };
+const POCKET_HEX: Record<string, string> = { verde: "#0E6B43", rojo: "#B3121F", negro: "#121217" };
 
 const easeOut = (t: number, p = 3) => 1 - Math.pow(1 - t, p);
 

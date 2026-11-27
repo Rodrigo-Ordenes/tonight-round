@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import DepthBackdrop from "../DepthBackdrop";
 import { useWorld } from "../WorldProvider";
-import { HOST_STROKES, sampleStroke } from "@/components/gateway/club3d/hostNeon";
+import NeonHost3D from "../NeonHost3D";
 import { BAR_ROOM, COUNTER_TOP, ESTACIONES_BARRA } from "./barRoom";
 import { useBarDriver } from "./conductor";
 
@@ -16,9 +16,6 @@ import { useBarDriver } from "./conductor";
  * botones siguen sobre el lugar de cada estación.
  */
 
-const NEON_A = new THREE.Color("#67AAFF");
-const NEON_B = new THREE.Color("#B93EF3");
-const MINT = new THREE.Color("#8CE3BE");
 
 // Colores de las botellas (vidrio iluminado por detrás) y, para quien maneja, de los jugos y aguas
 const BOTELLAS = ["#d9a441", "#9fd0e8", "#e8e2d0", "#6fae6a", "#c9873a", "#b8c7d9", "#8c5a2b", "#e3c26b", "#7a4fa0"];
@@ -88,42 +85,13 @@ function BackBar({ driver }: { driver: boolean }) {
   );
 }
 
-/** El host detrás del mesón, dibujado con sus trazos de neón (cm → m); respira y mira apenas hacia la estación elegida */
+/** El host detrás del mesón: mira apenas hacia la estación elegida */
 function BarHost() {
   const world = useWorld()!;
-  const group = useRef<THREE.Group>(null);
-  const tubes = useMemo(() => {
-    const s = 0.0105;
-    const top = 2.14;
-    return HOST_STROKES.map((st, i) => {
-      const pts = sampleStroke(st, 8).map(([x, y]) => new THREE.Vector3(x * s, top - y * s, (st.z ?? 0) * s));
-      const curve = new THREE.CatmullRomCurve3(pts, !!st.closed);
-      const geo = new THREE.TubeGeometry(curve, Math.max(8, pts.length * 2), 0.0055, 6, !!st.closed);
-      const k = Math.min(1, Math.max(0, (top - pts[0].y) / 1));
-      const color = st.tone === "mint" ? MINT.clone() : NEON_A.clone().lerp(NEON_B, k);
-      return { key: i, geo, color };
-    });
-  }, []);
-  useFrame(({ clock }, dt) => {
-    const g = group.current;
-    if (!g) return;
-    const t = clock.elapsedTime;
-    const est = ESTACIONES_BARRA.find((e) => e.id === world.view);
-    const look = est ? THREE.MathUtils.clamp(est.x * 0.08, -0.25, 0.25) : 0;
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, look, 3, dt);
-    g.position.y = Math.sin(t * 1.3) * 0.006;
-  });
-  return (
-    <group position={[0.15, 0, -0.95]}>
-      <group ref={group}>
-        {tubes.map((t) => (
-          <mesh key={t.key} geometry={t.geo}>
-            <meshBasicMaterial color={t.color} toneMapped={false} />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
+  const est = ESTACIONES_BARRA.find((e) => e.id === world.view);
+  const look = est ? THREE.MathUtils.clamp(est.x * 0.08, -0.25, 0.25) : 0;
+  // El host mide 95 cm de la coronilla a la cintura: su cintura queda justo sobre la cubierta
+  return <NeonHost3D position={[0.15, COUNTER_TOP + 0.09, -0.95]} look={look} />;
 }
 
 function Counter() {

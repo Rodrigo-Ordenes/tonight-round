@@ -284,8 +284,8 @@ export function BlackjackTable({ dealer, hands, revealed, tv, bet }: { dealer: C
    (como la cámara de un casino en vivo) y cenital. La bola corre al revés, rebota en los rombos y cae al bolsillo.
    ===================================================================================================================== */
 
-/** Bolsillos de casino: verde paño (el cero), morado real (en vez de rojo) y negro laca */
-const POCKET = { verde: "#0E6B43", morado: "#6A1E92", negro: "#121217" };
+/** Bolsillos de casino: verde paño (el cero), rojo y negro laca */
+const POCKET = { verde: "#0E6B43", rojo: "#B3121F", negro: "#121217" };
 type View = "mesa" | "cenital";
 const VIEW_KEY = "tonight_ruleta_vista";
 
@@ -483,7 +483,7 @@ export function RouletteBoard({ numbers }: { numbers: number[] }) {
    ===================================================================================================================== */
 
 export type FeltChip = { id: string; tag: string; amount?: number };
-const FELT_FILL = { verde: "bg-[#0E6B43]", morado: "bg-[#6A1E92]", negro: "bg-[#121217]" };
+const FELT_FILL = { verde: "bg-[#0E6B43]", rojo: "bg-[#B3121F]", negro: "bg-[#121217]" };
 
 export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, disabled = false }: { chips: FeltChip[]; n: number | null; tv?: boolean; onBet?: (id: string) => void; vertical?: boolean; disabled?: boolean }) {
   const reduce = useReducedMotion();
@@ -493,7 +493,7 @@ export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, di
   const hit = (num: number) => (n === num ? "roulette-hit" : "");
   const outside: [string, string][] = [
     ["par", "Par"],
-    ["morado", "Morado"],
+    ["rojo", "Rojo"],
     ["negro", "Negro"],
     ["impar", "Impar"],
   ];
@@ -513,7 +513,7 @@ export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, di
         </div>
         <div className="mt-[2px] grid grid-cols-4 gap-[2px] font-bold text-white">
           {outside.map(([id, label]) => (
-            <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`border border-[#E4B853]/40 ${cellH} ${id === "morado" ? FELT_FILL.morado : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
+            <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`border border-[#E4B853]/40 ${cellH} ${id === "rojo" ? FELT_FILL.rojo : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
           ))}
         </div>
       </div>
@@ -534,7 +534,7 @@ export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, di
         ))}
         <div />
         {outside.map(([id, label]) => (
-          <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`col-span-3 border border-[#E4B853]/40 ${cellH} ${id === "morado" ? FELT_FILL.morado : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
+          <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`col-span-3 border border-[#E4B853]/40 ${cellH} ${id === "rojo" ? FELT_FILL.rojo : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
         ))}
       </div>
     </div>

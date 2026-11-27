@@ -1382,7 +1382,7 @@ main .grid > * {
 /* --- Casino de puntos (CasinoStage) ------------------------------------------------------------------------------ */
 .slot-cabinet {
   background: linear-gradient(180deg, #2f3037 0%, #131318 46%, #090a0d 100%);
-  box-shadow: inset 0 1px 0 rgba(236, 236, 241, 0.18), 0 0 0 1px rgba(103, 170, 255, 0.25), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 1px 0 rgba(236, 236, 241, 0.18), 0 0 0 1px rgba(212, 175, 55, 0.35), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
 }
 .reel-window {
   background: linear-gradient(180deg, #23232a 0%, #131318 22%, #1b1b21 78%, #23232a 100%);
@@ -1484,7 +1484,7 @@ main .grid > * {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, transparent 28%, transparent 72%, rgba(0, 0, 0, 0.75) 100%);
 }
-.slot-knob { background: radial-gradient(circle at 35% 30%, #d793ff, #7712a2); box-shadow: 0 0 14px rgba(185, 62, 243, 0.7); }
+.slot-knob { background: radial-gradient(circle at 35% 30%, #ff7a86, #a50f1c); box-shadow: 0 0 14px rgba(179, 18, 31, 0.7); }
 .slot-tray { background: linear-gradient(180deg, #090a0d, #2f3037); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(236, 236, 241, 0.25); }
 @keyframes bulb-chase { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes bulb-win { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
@@ -1602,9 +1602,9 @@ main .grid > * {
     repeating-conic-gradient(var(--chip) 0 22.5deg, #f7f3e8 22.5deg 45deg);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
-.casino-chip-azul { --chip: #0b4c96; }
-.casino-chip-morado { --chip: #7a16a8; }
-.casino-chip-oro { --chip: #b8891f; }
+.casino-chip-azul { --chip: #121217; }
+.casino-chip-morado { --chip: #b3121f; }
+.casino-chip-oro { --chip: #d9a521; }
 
 /* Ruleta: la bola rebota en los rombos antes de caer */
 .roulette-ball-drop2 { transform-box: view-box; transform-origin: 0 0; }
@@ -1627,18 +1627,18 @@ main .grid > * {
 
 /* ===== La Frutillita 5×3 (FrutillitaMachine) ===== */
 .frutillita-cabinet {
-  background: radial-gradient(120% 70% at 50% 0%, rgba(103, 170, 255, 0.22), transparent 60%), linear-gradient(180deg, #14185a, #0a0d33 55%, #070818);
-  box-shadow: inset 0 0 0 2px rgba(137, 189, 255, 0.45), inset 0 0 0 5px #070818, inset 0 0 0 6px rgba(228, 184, 83, 0.5), 0 40px 70px -30px rgba(0, 0, 0, 0.95), 0 0 50px -10px rgba(103, 170, 255, 0.35);
+  background: radial-gradient(120% 70% at 50% 0%, rgba(242, 194, 48, 0.18), transparent 60%), linear-gradient(180deg, #5a0b12, #2a0508 55%, #0b0b0f);
+  box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.6), inset 0 0 0 5px #0b0b0f, inset 0 0 0 6px rgba(228, 184, 83, 0.5), 0 40px 70px -30px rgba(0, 0, 0, 0.95), 0 0 50px -10px rgba(179, 18, 31, 0.35);
 }
-.fruta-cell { background: linear-gradient(180deg, #c9d8ff, #94a9e6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 -6px 10px rgba(20, 24, 90, 0.35); transition: box-shadow 200ms ease, background 200ms ease; }
-.fruta-cell.is-frutilla { background: radial-gradient(circle at 50% 45%, #f6e8ff, #d793ff 70%); }
+.fruta-cell { background: linear-gradient(180deg, #fbf6ea, #e6d7b6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 -6px 10px rgba(90, 50, 10, 0.3); transition: box-shadow 200ms ease, background 200ms ease; }
+.fruta-cell.is-frutilla { background: radial-gradient(circle at 50% 45%, #fff6dc, #f2c230 72%); }
 .fruta-cell.is-lit { background: linear-gradient(180deg, #fff6d8, #f3d98f); box-shadow: inset 0 0 0 2px #fff, 0 0 18px rgba(243, 217, 143, 0.9); }
 .reel-window .fruta-blur { filter: blur(2px); }
 @keyframes fruta-blur { from { transform: translate3d(0, -50%, 0); } to { transform: translate3d(0, 0, 0); } }
 .vuelta-casilla { background: linear-gradient(180deg, #1b2070, #0b0f3a); box-shadow: inset 0 0 0 1px rgba(137, 189, 255, 0.35); transition: background 90ms linear, box-shadow 90ms linear, transform 90ms linear; }
 .vuelta-casilla.is-salida { background: linear-gradient(180deg, #2a2b33, #131318); }
 .vuelta-casilla.is-on { background: linear-gradient(180deg, #fff6d8, #f3d98f); box-shadow: 0 0 0 2px #fff, 0 0 22px 4px rgba(243, 217, 143, 0.9); transform: translate(-50%, -50%) scale(1.12) !important; }
-.vuelta-casilla.is-win { box-shadow: 0 0 0 3px #fff, 0 0 34px 10px rgba(185, 62, 243, 0.9); }
+.vuelta-casilla.is-win { box-shadow: 0 0 0 3px #fff, 0 0 34px 10px rgba(242, 194, 48, 0.9); }
 @media (prefers-reduced-motion: no-preference) {
   .reel-window .fruta-blur { animation: fruta-blur 300ms linear infinite; }
 }
@@ -1646,12 +1646,12 @@ main .grid > * {
 .machine-btn {
   display: inline-flex; min-height: 52px; min-width: 5.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
   border-radius: 0.9rem; padding: 0.35rem 0.9rem; color: #f0f7ff;
-  background: linear-gradient(180deg, #2b3290, #141858); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(137, 189, 255, 0.45), 0 8px 18px -8px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, #8e1520, #4a0b12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(212, 175, 55, 0.6), 0 8px 18px -8px rgba(0, 0, 0, 0.9);
   transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), filter 120ms ease;
 }
 .machine-btn:active { transform: translateY(2px) scale(0.97); }
 .machine-btn:disabled { filter: grayscale(0.6) brightness(0.7); }
-.machine-btn-go { background: linear-gradient(180deg, #d793ff, #7a16a8); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(185, 62, 243, 0.6); }
+.machine-btn-go { background: linear-gradient(180deg, #f7e3a1, #d4af37 55%, #a8811f); color: #0b0b0f; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(242, 194, 48, 0.55); }
 
 /* ---------- La sala: sonido del club y la carta del host ---------- */
 /* Barras de ecualizador al tempo del club (118 BPM: 0,508 s por tiempo) */
@@ -1777,12 +1777,12 @@ main .grid > * {
   }
 }
 
-/* ---------- El casino: paño esmeralda, oro y marfil (Emerald Velvet / Gilded Noir) ---------- */
+/* ---------- El casino: paño rojo, oro, amarillo y negro (el rojo es de mesas y fichas, nunca de una pérdida) ---------- */
 .theme-casino .room-lights::before {
   background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(236, 200, 95, 0.2) 9deg, transparent 20deg);
 }
 .theme-casino .room-lights::after {
-  background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(245, 240, 230, 0.12) 9deg, transparent 20deg);
+  background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(179, 18, 31, 0.16) 9deg, transparent 20deg);
 }
 .casino-title {
   background: linear-gradient(180deg, #f7e3a1 0%, #ecc85f 42%, #b8902f 100%);
@@ -1797,7 +1797,7 @@ main .grid > * {
 /* La mesa: paño con su textura y la baranda dorada arriba */
 .casino-felt {
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(31, 111, 84, 0.9) 0%, rgba(14, 59, 46, 0.95) 55%, #07231b 100%),
+    radial-gradient(120% 70% at 50% 0%, rgba(142, 21, 32, 0.9) 0%, rgba(74, 11, 18, 0.95) 55%, #170507 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
   border-top: 2px solid rgba(212, 175, 55, 0.55);
   box-shadow:
@@ -1907,7 +1907,7 @@ main .grid > * {
 }
 .bj-stamp-mesa.is-push {
   color: #f5f0e6;
-  background: #1f6f54;
+  background: #8E1520;
   box-shadow: inset 0 0 0 2px rgba(236, 200, 95, 0.5);
 }
 /* Botones de casino: laca negra con canto de oro; el principal, en oro */
@@ -1960,7 +1960,7 @@ main .grid > * {
 /* El paño de la ruleta en la mesa del casino: verde con filos de oro y letras marfil */
 .mesa-casino .roulette-felt {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(31, 111, 84, 0.85), rgba(14, 59, 46, 0.95) 60%, #07231b);
+    radial-gradient(120% 90% at 50% 0%, rgba(142, 21, 32, 0.85), rgba(74, 11, 18, 0.95) 60%, #170507);
   box-shadow:
     inset 0 0 0 2px rgba(236, 200, 95, 0.6),
     0 24px 60px -24px rgba(0, 0, 0, 0.85);
