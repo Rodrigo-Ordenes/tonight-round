@@ -42,9 +42,42 @@ describe("apartados fotográficos", () => {
   });
 
   it("el casino lleva cada mesa a su página y la persona se acerca a ella", () => {
-    for (const m of ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot"]) {
+    for (const m of ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot", "flipper"]) {
       expect(resolveView(CASINO_FOTO, `/casino/${m}`)).toBe(m);
       expect(CASINO_FOTO.viewpoints[m].position[2]).toBeLessThan(CASINO_FOTO.viewpoints.piso.position[2]);
+    }
+  });
+});
+
+import { cercaPara, focoPara, latido } from "../foto/fotoRoom";
+import { ESCENA_CASINO } from "../foto/escenas";
+
+describe("foco, primer plano y latido (V15, fases 2 a 4)", () => {
+  it("en el centro todo está nítido; en una estación, el foco va a la profundidad de su objeto", () => {
+    expect(focoPara(ESCENA_BAR, "barra").amount).toBe(0);
+    const copa = ESCENA_BAR.spots.find((s) => s.id === "piscolometro")!;
+    expect(focoPara(ESCENA_BAR, "piscolometro")).toEqual({ d: copa.d, amount: 1 });
+    // Las pestañas del Recetario enfocan la contrabarra
+    expect(focoPara(ESCENA_BAR, "sinalcohol").d).toBe(ESCENA_BAR.spots.find((s) => s.id === "recetario")!.d);
+    expect(focoPara(ESCENA_BAR, null).amount).toBe(0);
+  });
+  it("el primer plano corresponde a la estación (y a sus vistas alias); sin foto de cerca, no hay", () => {
+    expect(cercaPara(ESCENA_BAR, "piscolometro")).toBe("barra-copa");
+    expect(cercaPara(ESCENA_BAR, "diccionario")).toBe("barra-contra");
+    expect(cercaPara(ESCENA_BAR, "tiempo")).toBeNull();
+    // Las mesas del casino se funden a su propia foto; las máquinas ya están en la foto del casino
+    expect(cercaPara(ESCENA_CASINO, "blackjack")).toBe("casino-blackjack");
+    expect(cercaPara(ESCENA_CASINO, "ruleta")).toBe("casino-ruleta");
+    expect(cercaPara(ESCENA_CASINO, "jackpot")).toBeNull();
+    expect(cercaPara(ESCENA_BAR, "barra")).toBeNull();
+  });
+  it("el latido golpea en cada tiempo y se apaga antes del siguiente", () => {
+    expect(latido(3)).toBeCloseTo(1);
+    expect(latido(3.5)).toBeLessThan(0.15);
+    expect(latido(3.99)).toBeLessThan(0.02);
+    for (const b of [0, 0.2, 1.7, 9.3]) {
+      expect(latido(b)).toBeGreaterThanOrEqual(0);
+      expect(latido(b)).toBeLessThanOrEqual(1);
     }
   });
 });

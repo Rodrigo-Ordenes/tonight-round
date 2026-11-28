@@ -11,7 +11,7 @@ import { cajas, cardLabel, casillaMaldita, cronometroTarget, dados, mayorMenorCa
  * su número, los dados ruedan, la carta se da vuelta, las cajas se abren. Todo con transform y opacity; con
  * movimiento reducido aparece el resultado directo.
  */
-export default function PartyStage({ round, participants, size = "md" }: { round: LiveRound; participants: Participant[]; size?: "md" | "tv" }) {
+export default function PartyStage({ round, participants, size = "md", onPick }: { round: LiveRound; participants: Participant[]; size?: "md" | "tv"; /** En solitario: tocar una opción en la escena (la máquina del jackpot) */ onPick?: (id: string) => void }) {
   const tv = size === "tv";
   const revealed = !!round.revealedAt;
   const seed = round.seed ?? 0;
@@ -24,7 +24,7 @@ export default function PartyStage({ round, participants, size = "md" }: { round
     case "jackpot":
     case "ruleta":
     case "blackjack":
-      return <CasinoStage round={round} participants={participants} size={size} />;
+      return <CasinoStage round={round} participants={participants} size={size} onPick={onPick} />;
     case "proximidad":
       return <Wheel n={revealed ? proximidadNumber(seed) : null} tv={tv} />;
     case "dados": {

@@ -1,12 +1,30 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { CameraControls, CameraControlsImpl, PerformanceMonitor } from "@react-three/drei";
+import {
+  CameraControls,
+  CameraControlsImpl,
+  PerformanceMonitor,
+} from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useWorld } from "./WorldProvider";
-import { edgeClamp, fitForAspect, projectBox, projectPoint, toolFrame, type ScreenPoint } from "./proyeccion";
+import {
+  edgeClamp,
+  fitForAspect,
+  projectBox,
+  projectPoint,
+  toolFrame,
+  type ScreenPoint,
+} from "./proyeccion";
 import { dragLook, GYRO_KEY, releaseLook, stepLook, tiltLook } from "./mirar";
 
 /*
@@ -24,7 +42,11 @@ const SMOOTH = 0.26;
 const REST = 0.04;
 const { NONE } = CameraControlsImpl.ACTION;
 
-function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null> }) {
+function Rig({
+  controls,
+}: {
+  controls: React.RefObject<CameraControlsImpl | null>;
+}) {
   const world = useWorld()!;
   const { room, view, reduce, bus } = world;
   const { camera, size, gl } = useThree();
@@ -34,7 +56,10 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
   const arrivedView = useRef<string | null>(null);
   const free = useRef(false);
   const m = useMemo(() => new THREE.Matrix4(), []);
-  const pt = useMemo<ScreenPoint>(() => ({ x: 0, y: 0, front: false, inside: false }), []);
+  const pt = useMemo<ScreenPoint>(
+    () => ({ x: 0, y: 0, front: false, inside: false }),
+    [],
+  );
   /** La última posición escrita en cada botón (por elemento: si un botón se vuelve a montar, se escribe de nuevo) */
   const placed = useMemo(() => new WeakMap<HTMLElement, string>(), []);
   const frame = useRef("");
@@ -49,7 +74,9 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
       return;
     }
     // En una foto se recorta (cover): alejarse mostraría el borde de la imagen
-    const vp = room.foto ? base : fitForAspect(base, size.width / Math.max(1, size.height));
+    const vp = room.foto
+      ? base
+      : fitForAspect(base, size.width / Math.max(1, size.height));
     const id = ++token.current;
     arrivedView.current = null;
     fovTarget.current = vp.fov;
@@ -107,7 +134,14 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
       const dy = e.clientY - ly;
       lx = e.clientX;
       ly = e.clientY;
-      if (free.current) dragLook(bus.look, dx, e.pointerType === "mouse" ? dy : 0, size, (camera as THREE.PerspectiveCamera).fov);
+      if (free.current)
+        dragLook(
+          bus.look,
+          dx,
+          e.pointerType === "mouse" ? dy : 0,
+          size,
+          (camera as THREE.PerspectiveCamera).fov,
+        );
     };
     const up = (e: PointerEvent) => {
       if (pointer !== e.pointerId) return;
@@ -128,7 +162,11 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
 
   useEffect(() => {
     if (reduce || !window.matchMedia("(pointer: coarse)").matches) return;
-    const ask = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: unknown } }).DeviceOrientationEvent?.requestPermission;
+    const ask = (
+      window as unknown as {
+        DeviceOrientationEvent?: { requestPermission?: unknown };
+      }
+    ).DeviceOrientationEvent?.requestPermission;
     let allowed = !ask;
     try {
       allowed = allowed || sessionStorage.getItem(GYRO_KEY) === "1";
@@ -137,7 +175,8 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
     }
     if (!allowed) return;
     const on = (e: DeviceOrientationEvent) => {
-      if (e.gamma == null || e.beta == null || !free.current || bus.look.held) return;
+      if (e.gamma == null || e.beta == null || !free.current || bus.look.held)
+        return;
       tiltLook(bus.look, e.gamma, e.beta);
     };
     window.addEventListener("deviceorientation", on, { passive: true });
@@ -153,7 +192,8 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
       cam.updateProjectionMatrix();
     }
     const look = bus.look;
-    free.current = view === room.home && arrivedView.current === view && !bus.tool.open;
+    free.current =
+      view === room.home && arrivedView.current === view && !bus.tool.open;
     if (!free.current && !look.held) {
       look.tYaw = 0;
       look.tPitch = 0;
@@ -177,7 +217,11 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
     for (const a of room.anchors) {
       const el = bus.anchors.get(a.id);
       if (!el || el.dataset.modo !== "escena") continue;
-      const c = edgeClamp(projectPoint(m.elements, a.at, size, pt), size, bus.insets);
+      const c = edgeClamp(
+        projectPoint(m.elements, a.at, size, pt),
+        size,
+        bus.insets,
+      );
       const tr = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) translate(-50%,-50%)`;
       if (placed.get(el) !== tr || !el.style.transform) {
         el.style.transform = tr;
@@ -230,49 +274,83 @@ function Ready({ onReady }: { onReady: () => void }) {
 /** Los tirones de la carga (texturas, sombreadores) no cuentan: se mide el rendimiento 1,5 s después de estar lista */
 const SETTLE_MS = 1500;
 
-export default function WorldCanvas({ level, paused, Scene }: { level: 1 | 2; paused: boolean; Scene: React.ComponentType }) {
+export default function WorldCanvas({
+  level,
+  paused,
+  Scene,
+}: {
+  level: 1 | 2;
+  paused: boolean;
+  Scene: React.ComponentType;
+}) {
   const world = useWorld()!;
   const { bus, small } = world;
   const controls = useRef<CameraControlsImpl | null>(null);
   const [measuring, setMeasuring] = useState(false);
+  // El lienzo se muestra recién con la escena lista (texturas cargadas y un cuadro dibujado): antes, su fondo oscuro
+  // taparía la foto de base del lugar
+  const [listo, setListo] = useState(false);
   const settle = useRef(0);
   const onReady = useCallback(() => {
+    setListo(true);
     window.clearTimeout(settle.current);
     settle.current = window.setTimeout(() => setMeasuring(true), SETTLE_MS);
   }, []);
   useEffect(() => () => window.clearTimeout(settle.current), []);
   // CameraControls se conecta a un nodo suelto: así no pone touch-action: none ni captura la rueda sobre la página
-  const detached = useMemo(() => (typeof document === "undefined" ? undefined : document.createElement("div")), []);
+  const detached = useMemo(
+    () =>
+      typeof document === "undefined"
+        ? undefined
+        : document.createElement("div"),
+    [],
+  );
   return (
-    <Canvas
-      frameloop={paused ? "never" : "always"}
-      dpr={level === 2 ? [1, small ? 1.5 : 1.75] : 1}
-      camera={{ fov: 50, near: 0.05, far: 80, position: [0, 1.6, 6] }}
-      gl={{ antialias: false, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => gl.setClearColor("#060609")}
+    <div
+      className={`h-full w-full transition-opacity duration-500 ease-out motion-reduce:transition-none ${listo ? "opacity-100" : "opacity-0"}`}
     >
-      {measuring && <PerformanceMonitor flipflops={3} onDecline={() => bus.perf("decline")} onIncline={() => bus.perf("incline")} onFallback={() => bus.perf("fallback")} />}
-      <CameraControls
-        ref={controls}
-        domElement={detached}
-        smoothTime={SMOOTH}
-        restThreshold={REST}
-        mouseButtons={{ left: NONE, middle: NONE, right: NONE, wheel: NONE }}
-        touches={{ one: NONE, two: NONE, three: NONE }}
-      />
-      <Rig controls={controls} />
-      <Suspense fallback={null}>
-        <Scene />
-        <Ready onReady={onReady} />
-      </Suspense>
-      {level === 2 && (
+      <Canvas
+        frameloop={paused ? "never" : "always"}
+        dpr={level === 2 ? [1, small ? 1.5 : 1.75] : 1}
+        camera={{ fov: 50, near: 0.05, far: 80, position: [0, 1.6, 6] }}
+        gl={{ antialias: false, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => gl.setClearColor("#060609")}
+      >
+        {measuring && (
+          <PerformanceMonitor
+            flipflops={3}
+            onDecline={() => bus.perf("decline")}
+            onIncline={() => bus.perf("incline")}
+            onFallback={() => bus.perf("fallback")}
+          />
+        )}
+        <CameraControls
+          ref={controls}
+          domElement={detached}
+          smoothTime={SMOOTH}
+          restThreshold={REST}
+          mouseButtons={{ left: NONE, middle: NONE, right: NONE, wheel: NONE }}
+          touches={{ one: NONE, two: NONE, three: NONE }}
+        />
+        <Rig controls={controls} />
         <Suspense fallback={null}>
-          <EffectComposer multisampling={0} enableNormalPass={false}>
-            <Bloom mipmapBlur intensity={small ? 0.8 : 1} luminanceThreshold={0.62} luminanceSmoothing={0.2} />
-            <Vignette eskil={false} offset={0.22} darkness={0.6} />
-          </EffectComposer>
+          <Scene />
+          <Ready onReady={onReady} />
         </Suspense>
-      )}
-    </Canvas>
+        {level === 2 && (
+          <Suspense fallback={null}>
+            <EffectComposer multisampling={0} enableNormalPass={false}>
+              <Bloom
+                mipmapBlur
+                intensity={small ? 0.8 : 1}
+                luminanceThreshold={0.62}
+                luminanceSmoothing={0.2}
+              />
+              <Vignette eskil={false} offset={0.22} darkness={0.6} />
+            </EffectComposer>
+          </Suspense>
+        )}
+      </Canvas>
+    </div>
   );
 }

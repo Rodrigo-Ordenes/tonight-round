@@ -47,6 +47,11 @@ export interface WorldApi {
   arrived: boolean;
   reduce: boolean;
   small: boolean;
+  /**
+   * Se espera al 3D (ya funcionó en esta visita y está por cargar): el nivel 0 no se muestra un instante para luego
+   * saltar al 3D, sino que se ve la foto del lugar hasta que el lienzo está listo. Dura a lo más ESPERA_MAX_MS
+   */
+  espera: boolean;
   /** ELEGIR → ACERCARSE: escribe la vista en la URL (apila, reemplaza o vuelve según `planNav`) */
   go(view: string): void;
   /** VOLVER: a la vista padre */
@@ -58,6 +63,10 @@ const WorldContext = createContext<WorldApi | null>(null);
 
 /** El mundo del apartado; `null` fuera de uno (las vistas siguen como hoy) */
 export const useWorld = () => useContext(WorldContext);
+
+/** Marca de la visita: el 3D ya se mostró alguna vez (sessionStorage) */
+const MUNDO_VISTO = "tonight_mundo_visto";
+const ESPERA_MAX_MS = 1500;
 
 function hasWebGL() {
   try {
@@ -115,6 +124,7 @@ export function WorldProvider({ room, Scene, debug = false, children }: { room: 
   const [reduce, setReduce] = useState(false);
   const [small, setSmall] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [espera, setEspera] = useState(false);
 
   const viewRef = useRef<string | null>(null);
   const locRef = useRef({ pathname: "", search: "" });
@@ -196,6 +206,14 @@ export function WorldProvider({ room, Scene, debug = false, children }: { room: 
     pinned.current = caps.override !== null;
     setCeiling(c);
     setSceneLevel(c);
+    let visto = false;
+    try {
+      visto = sessionStorage.getItem(MUNDO_VISTO) === "1";
+    } catch {
+      /* sin almacenamiento: no se espera */
+    }
+    const esperaHasta = c > 0 && visto ? window.setTimeout(() => setEspera(false), ESPERA_MAX_MS) : 0;
+    if (esperaHasta) setEspera(true);
     const touched = () => {
       interacted.current = true;
     };
@@ -214,8 +232,20 @@ export function WorldProvider({ room, Scene, debug = false, children }: { room: 
       window.removeEventListener("keydown", touched, { capture: true });
       document.removeEventListener("visibilitychange", vis);
       window.removeEventListener("resize", onResize);
+      window.clearTimeout(esperaHasta);
     };
   }, [bus]);
+
+  // Con el 3D a la vista se deja de esperar, y la visita recuerda que el equipo puede con él
+  useEffect(() => {
+    if (level === 0) return;
+    setEspera(false);
+    try {
+      sessionStorage.setItem(MUNDO_VISTO, "1");
+    } catch {
+      /* sin almacenamiento */
+    }
+  }, [level]);
 
   const onView = useCallback(
     (pathname: string, search: string) => {
@@ -333,7 +363,7 @@ export function WorldProvider({ room, Scene, debug = false, children }: { room: 
     };
   }, [debug, applyLevel]);
 
-  const api = useMemo<WorldApi>(() => ({ room, level, sceneLevel, view, arrived, reduce, small, go, back, bus }), [room, level, sceneLevel, view, arrived, reduce, small, go, back, bus]);
+  const api = useMemo<WorldApi>(() => ({ room, level, sceneLevel, view, arrived, reduce, small, espera, go, back, bus }), [room, level, sceneLevel, view, arrived, reduce, small, espera, go, back, bus]);
 
   return (
     <WorldContext.Provider value={api}>
@@ -342,7 +372,10 @@ export function WorldProvider({ room, Scene, debug = false, children }: { room: 
       </Suspense>
       {sceneLevel > 0 && (
         // Detrás de la página y delante del fondo común; invisible (y sin eventos) hasta que reemplaza al SectionStage
-        <div aria-hidden data-world-canvas="" className={`fixed inset-0 -z-[5] touch-pan-y transition-opacity duration-300 ease-out ${level > 0 ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+        <div aria-hidden data-world-canvas="" className={`fixed inset-0 -z-[5] touch-pan-y transition-opacity duration-300 ease-out ${level > 0 ? "opacity-100" : espera ? "pointer-events-none opacity-100" : "pointer-events-none opacity-0"}`}>
+          {/* Entre apartados no hay negro: la foto del lugar aparece al instante (con una leve llegada) y el lienzo, al
+              cargar, se funde encima con su relieve */}
+          {room.fondo && <div className="mundo-fondo absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(/fotos/ambiente/${room.fondo}-sm.webp)` }} />}
           <WorldCanvas level={sceneLevel === 2 ? 2 : 1} paused={hidden} Scene={Scene} />
         </div>
       )}

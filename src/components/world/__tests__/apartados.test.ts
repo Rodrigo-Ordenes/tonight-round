@@ -5,7 +5,7 @@ import { hrefForView, parentOf, resolveView, viewsOf } from "../vista";
 
 // Las URL de hoy (enlaces directos, botón atrás y las pruebas E2E) tienen que seguir llevando al mismo lugar
 const BAR = ["preparar", "sinalcohol", "recetario", "piscolometro", "diccionario"];
-const MESAS = ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot"];
+const MESAS = ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot", "flipper"];
 
 describe("bar: /bar?ver=", () => {
   it("sin ?ver= es la barra (el centro del bar)", () => {

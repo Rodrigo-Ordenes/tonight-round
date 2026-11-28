@@ -146,7 +146,7 @@ export default function FrutillitaMachine({
         {credits !== undefined && <Led label="CRÉDITOS" value={credits} color="text-amber-100" />}
       </div>
       {/* Marquesina */}
-      <div className="slot-marquee relative my-2 flex items-center justify-center gap-2 rounded-xl border border-amber-300/50 px-4 py-1.5">
+      <div className="slot-topper relative my-2 flex items-center justify-center gap-2 px-4 py-1.5">
         <span className="text-xl">🍓</span>
         <span className={`font-display font-black tracking-wide text-white [text-shadow:0_0_14px_rgba(185,62,243,0.9)] ${tv ? "text-tv-md" : "text-lg sm:text-2xl"}`}>La Frutillita</span>
         <span className="font-led text-[0.6rem] font-bold tracking-[0.2em] text-amber-200/80">TONIGHT</span>

@@ -256,6 +256,7 @@ export default function SplitBill() {
             </span>
             <input
               type="text"
+              inputMode="numeric"
               value={totalSpent}
               onChange={(e) => {
                 const raw = e.target.value.replace(/\D/g, "");
@@ -344,6 +345,7 @@ export default function SplitBill() {
               </span>
               <input
                 type="text"
+                inputMode="numeric"
                 value={deliveryFee}
                 onChange={(e) => {
                   const raw = e.target.value.replace(/\D/g, "");
@@ -460,6 +462,8 @@ export default function SplitBill() {
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
                   maxLength={18}
                   placeholder="Ej: 012180001234567890"
                   value={bankInfo.clabe || ""}

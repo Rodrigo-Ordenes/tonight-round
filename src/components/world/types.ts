@@ -56,4 +56,6 @@ export interface WorldRoom extends WorldMap {
    * alejarse (el borde nunca se ve) y MIRAR gira poco y desplaza la cámara, para que el relieve se note
    */
   foto?: boolean;
+  /** La foto del lugar (public/fotos/ambiente/<fondo>-sm.webp): se ve al instante mientras el lienzo carga y se funde */
+  fondo?: string;
 }
