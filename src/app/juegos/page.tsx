@@ -1,6 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import JuegosSection from "@/components/rooms/JuegosSection";
+import FotoWorld from "@/components/world/foto/FotoWorld";
 
 export const metadata: Metadata = {
   title: "Juegos de la sala · Tonight",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function JuegosPage() {
-  return <JuegosSection />;
+  return (
+    <FotoWorld lugar="juegos">
+      <JuegosSection />
+    </FotoWorld>
+  );
 }

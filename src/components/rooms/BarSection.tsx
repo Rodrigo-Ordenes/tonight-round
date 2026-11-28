@@ -10,7 +10,6 @@ import CintaTragos from "@/components/bar/CintaTragos";
 import { type StageOption } from "./SectionStage";
 import WorldSectionStage from "@/components/world/WorldSectionStage";
 import { useWorld } from "@/components/world/WorldProvider";
-import { setBarDriver } from "@/components/world/bar/conductor";
 import { audioEffects } from "@/lib/audioEffects";
 import { useLocale } from "@/lib/useLocale";
 import { useActiveCode } from "@/lib/useActiveCode";
@@ -104,8 +103,6 @@ export default function BarSection() {
   const driver = me?.role === "driver";
   const onLog = me && !driver ? (label: string, ml: number, abv: number) => store.addConsumption(me.id, { label, ml, abv }) : undefined;
   const piscolometro = locale.countryCode === "CL" ? "Piscolómetro" : `${locale.drinks.stapleName}-metro`;
-  // La escena 3D vive en otro árbol: le avisamos si quien mira maneja (su contrabarra es de jugos y aguas)
-  useEffect(() => setBarDriver(driver), [driver]);
   // «Sin alcohol» y el Diccionario son pestañas del Recetario: la estación activa es la carta
   const enRecetario = ver === "recetario" || ver === "sinalcohol" || ver === "diccionario";
   const activa = enRecetario ? "recetario" : ver;

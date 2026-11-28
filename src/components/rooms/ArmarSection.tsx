@@ -2,7 +2,9 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import SectionStage, { type StageOption } from "./SectionStage";
+import { type StageOption } from "./SectionStage";
+import WorldSectionStage from "@/components/world/WorldSectionStage";
+import { useWorld } from "@/components/world/WorldProvider";
 import SlidingIndicator, { useActiveRect } from "@/components/ui/SlidingIndicator";
 import CarreteBasketView from "@/components/calculators/CarreteBasketView";
 import SplitBill from "@/components/calculators/SplitBill";
@@ -25,7 +27,8 @@ export default function ArmarSection() {
   const splitTabs = useRef<HTMLDivElement>(null);
   const splitRect = useActiveRect(splitTabs, '[aria-selected="true"]', split);
 
-  const go = (v: "compra" | "cuenta") => router.replace(`/armar?ver=${v}`, { scroll: false });
+  const world = useWorld();
+  const go = (v: "compra" | "cuenta") => (world ? world.go(v) : router.replace(`/armar?ver=${v}`, { scroll: false }));
   const options: StageOption[] = [
     { id: "compra", label: "La compra", hint: "Cuántos son, cuánto ponen y la lista por tienda", icon: "🛒", onSelect: () => go("compra") },
     { id: "cuenta", label: "La cuenta", hint: "Quién puso qué y quién le transfiere a quién", icon: "🧾", onSelect: () => go("cuenta") },
@@ -36,7 +39,7 @@ export default function ArmarSection() {
       : ["Cuentas claras: cada uno suma lo que puso.", "Quien maneja no paga el alcohol. Al final te digo quién le transfiere a quién."];
 
   return (
-    <SectionStage id="armar" video="cuentas" eyebrow="Sala · la previa" title={ver === "compra" ? "La compra" : "La cuenta"} lines={lines} options={options} active={ver} compact>
+    <WorldSectionStage id="armar" video="cuentas" eyebrow="Sala · la previa" title={ver === "compra" ? "La compra" : "La cuenta"} lines={lines} options={options} active={ver} compact>
       <div className="relative pt-6 pb-12">
         {ver === "compra" ? (
           <CarreteBasketView bare />
@@ -66,6 +69,6 @@ export default function ArmarSection() {
           </div>
         )}
       </div>
-    </SectionStage>
+    </WorldSectionStage>
   );
 }

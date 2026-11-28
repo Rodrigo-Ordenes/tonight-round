@@ -1423,9 +1423,9 @@ main .grid > * {
 }
 .bj-felt {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(140, 227, 190, 0.16), transparent 60%),
+    radial-gradient(120% 90% at 50% 0%, rgba(242, 194, 48, 0.14), transparent 60%),
     radial-gradient(100% 70% at 50% 100%, rgba(0, 0, 0, 0.55), transparent 70%),
-    #0d1f17;
+    #170507;
   box-shadow: inset 0 0 0 6px rgba(43, 27, 18, 0.9), inset 0 0 0 7px rgba(228, 184, 83, 0.35);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1506,7 +1506,7 @@ main .grid > * {
   .roulette-ball-drop { animation: ball-drop 5.5s ease-out both; }
 }
 /* Paño de la ruleta: fieltro, fichas con canto y el número que salió */
-.roulette-felt { background: radial-gradient(120% 90% at 50% 0%, rgba(140, 227, 190, 0.12), transparent 60%), #0d1f17; box-shadow: inset 0 0 0 2px rgba(228, 184, 83, 0.35); }
+.roulette-felt { background: radial-gradient(120% 90% at 50% 0%, rgba(140, 227, 190, 0.12), transparent 60%), #170507; box-shadow: inset 0 0 0 2px rgba(228, 184, 83, 0.35); }
 .roulette-chip {
   right: 4px; top: 50%; margin-top: -0.6rem;
   background: radial-gradient(circle, #fcf7eb 0 45%, #e4b853 46% 62%, #fcf7eb 63% 70%, #8d6a00 71%);
@@ -1550,7 +1550,7 @@ main .grid > * {
 .bj-felt-v2 {
   border-radius: 22px 22px 48% 48% / 22px 22px 34% 34%;
   background:
-    radial-gradient(70% 60% at 50% 30%, rgba(140, 227, 190, 0.16), transparent 70%),
+    radial-gradient(70% 60% at 50% 30%, rgba(242, 194, 48, 0.14), transparent 70%),
     radial-gradient(120% 90% at 50% 110%, rgba(0, 0, 0, 0.6), transparent 60%),
     repeating-radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 4px),
     #0c3328;
@@ -1591,7 +1591,7 @@ main .grid > * {
   background:
     repeating-linear-gradient(45deg, rgba(228, 184, 83, 0.22) 0 1px, transparent 1px 7px),
     repeating-linear-gradient(-45deg, rgba(228, 184, 83, 0.22) 0 1px, transparent 1px 7px),
-    linear-gradient(160deg, #23105e, #0a2f5c);
+    linear-gradient(160deg, #7a0d18, #3d070c);
   box-shadow: inset 0 0 0 3px #f2efe6, inset 0 0 0 4px rgba(228, 184, 83, 0.7), 0 10px 18px -8px rgba(0, 0, 0, 0.85);
 }
 
@@ -1856,7 +1856,7 @@ main .grid > * {
 /* El paño de blackjack: borde recto del lado del crupier, curva del lado de los jugadores, riel de cuero y filo de oro */
 .bj-mesa-felt {
   background:
-    radial-gradient(110% 80% at 50% 8%, #22785b 0%, #0f4632 52%, #08281d 100%),
+    radial-gradient(110% 80% at 50% 8%, #8e1520 0%, #5a0b12 52%, #2a0508 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.18  0 0 0 0 0.12  0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
   background-blend-mode: normal, overlay;
   border-radius: 26px 26px 50% 50% / 26px 26px 34% 34%;

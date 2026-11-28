@@ -9,7 +9,7 @@ export type Vec3 = readonly [number, number, number];
 /** 2 = 3D completo, 1 = foto con relieve y paralaje, 0 = el SectionStage de hoy (también mientras carga el 3D) */
 export type WorldLevel = 0 | 1 | 2;
 
-export type ApartadoId = "bar" | "casino" | "sala" | "musica" | "laboratorio";
+export type ApartadoId = "bar" | "casino" | "sala" | "musica" | "juegos" | "laboratorio";
 
 /**
  * Una ruta del apartado y cómo elige su vista. Sin parámetro (o con un valor que no está en `values`) es `view`;
@@ -51,4 +51,9 @@ export interface WorldRoom extends WorldMap {
   anchors: readonly WorldAnchor[];
   /** En pantallas chicas los botones van a la bandeja de abajo (cuando los objetos quedan muy juntos en vertical) */
   bandejaEnCelular?: boolean;
+  /**
+   * El mundo es una foto real con relieve (no geometría): la cámara recorta la foto en pantallas verticales en vez de
+   * alejarse (el borde nunca se ve) y MIRAR gira poco y desplaza la cámara, para que el relieve se note
+   */
+  foto?: boolean;
 }

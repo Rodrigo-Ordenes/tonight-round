@@ -48,7 +48,8 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
       bus.arrive(view);
       return;
     }
-    const vp = fitForAspect(base, size.width / Math.max(1, size.height));
+    // En una foto se recorta (cover): alejarse mostraría el borde de la imagen
+    const vp = room.foto ? base : fitForAspect(base, size.width / Math.max(1, size.height));
     const id = ++token.current;
     arrivedView.current = null;
     fovTarget.current = vp.fov;
@@ -159,8 +160,16 @@ function Rig({ controls }: { controls: React.RefObject<CameraControlsImpl | null
     }
     stepLook(look, dt, reduce);
     if (Math.abs(look.yaw) > 1e-5 || Math.abs(look.pitch) > 1e-5) {
-      cam.rotateY(look.yaw);
-      cam.rotateX(look.pitch);
+      if (room.foto) {
+        // En una foto: girar poco y correrse de lado, así lo cercano se separa de lo lejano (paralaje real)
+        cam.translateX(-look.yaw * 1.6);
+        cam.translateY(look.pitch * 1.0);
+        cam.rotateY(look.yaw * 0.22);
+        cam.rotateX(look.pitch * 0.22);
+      } else {
+        cam.rotateY(look.yaw);
+        cam.rotateX(look.pitch);
+      }
     }
     cam.updateMatrixWorld();
     m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);

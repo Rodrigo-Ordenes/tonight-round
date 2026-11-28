@@ -162,7 +162,7 @@ export default function BlackjackMesa({ credits, addCredits }: { credits: number
           {/* El host de crupier, detrás del paño: habla según la jugada */}
           <HostSays lines={lines} tone="casino" size="sm" className="-mt-1 min-w-0 flex-1 justify-center px-2" />
           <span aria-hidden className="bj-shoe-mesa relative mt-1 h-12 w-16 shrink-0 rounded-lg sm:h-16 sm:w-24">
-            <span className="absolute inset-y-1.5 right-1.5 w-[70%] rounded-sm bg-[repeating-linear-gradient(90deg,#3a1452_0_2px,#5E1F86_2px_4px)]" />
+            <span className="absolute inset-y-1.5 right-1.5 w-[70%] rounded-sm bg-[repeating-linear-gradient(90deg,#4a0b12_0_2px,#8E1520_2px_4px)]" />
           </span>
         </div>
 
