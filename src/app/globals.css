@@ -2155,3 +2155,7 @@ main .grid > * {
 @media (prefers-reduced-motion: no-preference) {
   .reel-cilindro { animation: reel-cae 620ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
 }
+/* Rodillos 3D: las ventanas quedan como vidrio sobre los cilindros (con su sombra arriba y abajo y el reflejo) */
+.reel-window-3d { background: transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.reel-window-3d::before { background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, transparent 26%, transparent 74%, rgba(0, 0, 0, 0.62) 100%); }
+.reel-window-3d::after { background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 32%, transparent 72%, rgba(255, 255, 255, 0.05)); }

@@ -1,5 +1,5 @@
 import { punta, ALETA_R, BOLA_R } from "@/lib/flipper/fisica";
-import { BLANCOS, BOLA_EN_CARRIL, CARRILES, COMPUERTA, GOMAS, LETRAS, MESA_H, MESA_W, PARACHOQUES, PAREDES, POZO, type Partida } from "@/lib/flipper/mesa";
+import { BLANCOS, BOLA_EN_CARRIL, CARRILES, COMPUERTA, GOMAS, GOMAS_TRI, LETRAS, MESA_H, MESA_W, PARACHOQUES, PAREDES, POZO, type Partida } from "@/lib/flipper/mesa";
 
 /*
  * El dibujo de la mesa del flipper «La noche», en canvas 2D: el paño (pintarFondo, una vez), las luces que cambian con
@@ -199,18 +199,7 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
   }
 
   // Gomas: triángulos rellenos con la goma blanca del lado que patea
-  for (const [a, b, c] of [
-    [
-      [46, 478],
-      [46, 572],
-      [94, 606],
-    ],
-    [
-      [330, 478],
-      [330, 572],
-      [282, 606],
-    ],
-  ] as const) {
+  for (const [a, b, c] of GOMAS_TRI.map((v) => v.map((q) => [q.x, q.y] as const))) {
     const tri = g.createLinearGradient(a[0], a[1], c[0], c[1]);
     tri.addColorStop(0, "#5a1420");
     tri.addColorStop(1, "#2a0a10");
@@ -225,8 +214,8 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
 
   // Plásticos de colores sobre las gomas (translúcidos, con su filo)
   for (const [pts, col] of [
-    [[[52, 470], [52, 520], [80, 540]], "rgba(103,170,255,0.32)"],
-    [[[324, 470], [324, 520], [296, 540]], "rgba(185,62,243,0.32)"],
+    [[[60, 462], [60, 510], [86, 530]], "rgba(103,170,255,0.32)"],
+    [[[316, 462], [316, 510], [290, 530]], "rgba(185,62,243,0.32)"],
   ] as const) {
     g.fillStyle = col;
     g.strokeStyle = "rgba(255,255,255,0.35)";
@@ -243,8 +232,8 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
   g.strokeStyle = "rgba(201,203,212,0.55)";
   g.lineWidth = 2;
   for (const [a, b] of [
-    [[30, 548], [104, 608]],
-    [[346, 548], [272, 608]],
+    [[30, 590], [100, 634]],
+    [[346, 590], [276, 634]],
   ] as const) {
     g.beginPath();
     g.moveTo(a[0], a[1]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOLA_R, chocar, chocarAleta, chocarSegmento, creditosPorPuntaje, moverAleta, nuevaAleta, punta, type Bola } from "../fisica";
+import { ALETA_R, BOLA_R, chocar, chocarAleta, chocarSegmento, creditosPorPuntaje, moverAleta, nuevaAleta, punta, type Bola } from "../fisica";
 import { avanzar, BOLAS, CARRILES, lanzar, MESA_H, nuevaPartida, POZO, PUNTOS } from "../mesa";
 
 const QUIETO = { izq: false, der: false, lanzar: false };
@@ -137,5 +137,38 @@ describe("la partida", () => {
       expect(m.bola.p.x).toBeLessThan(400);
       expect(m.bola.p.y).toBeGreaterThan(-20);
     }
+  });
+  it("sin jugar, la partida termina sola (la bola salvada vale una vez por bola y nada la traba)", () => {
+    const m = nuevaPartida();
+    let t = 0;
+    for (; t < 90_000 && !m.terminada; t += 16) {
+      if (m.enCarril) lanzar(m);
+      avanzar(m, QUIETO, 16);
+    }
+    expect(m.terminada).toBe(true);
+    expect(t).toBeLessThan(60_000);
+  });
+  it("entre las aletas en reposo pasa la bola (el desagüe no queda tapado)", () => {
+    const m = nuevaPartida();
+    const [i, d] = m.aletas.map(punta);
+    expect(d.x - i.x - 2 * ALETA_R).toBeGreaterThan(2 * BOLA_R + 2);
+  });
+  it("una bola soltada en cualquier lugar de la mesa se destraba antes de 1,2 s (como Space Cadet, medio segundo quieta)", () => {
+    for (let x = 30; x <= 350; x += 40)
+      for (let y = 240; y <= 640; y += 50) {
+        const m = nuevaPartida();
+        lanzar(m);
+        m.salvadaHasta = 0;
+        m.bola = { p: { x, y }, v: { x: 0, y: 0 } };
+        let quieta = 0;
+        let antes = { ...m.bola.p };
+        for (let t = 0; t < 6000 && !m.enCarril && !m.terminada; t += 16) {
+          avanzar(m, QUIETO, 16);
+          const p = m.bola.p;
+          quieta = Math.hypot(p.x - antes.x, p.y - antes.y) < 1 && m.guardada <= 0 ? quieta + 16 : 0;
+          antes = { ...p };
+          if (quieta >= 1200) throw new Error(`quieta ${quieta} ms en ${Math.round(p.x)},${Math.round(p.y)} (soltada en ${x},${y})`);
+        }
+      }
   });
 });

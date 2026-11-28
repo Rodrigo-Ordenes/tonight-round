@@ -1,24 +1,10 @@
-import {
-  BOLA_R,
-  chocar,
-  chocarAleta,
-  chocarSegmento,
-  GRAVEDAD,
-  len,
-  moverAleta,
-  nuevaAleta,
-  sub,
-  VEL_MAX,
-  type Aleta,
-  type Bola,
-  type Segmento,
-  type Vec,
-} from "./fisica";
+import { ALETA_R, barrer, BOLA_R, chocarAleta, len, moverAleta, nuevaAleta, punta, sub, type Aleta, type Bola, type Borde, type Segmento, type Vec } from "./fisica";
 
 /*
  * La mesa del flipper de Tonight («La noche»): un diseño propio. Arriba, cinco carriles que encienden N·O·C·H·E;
  * al medio, tres parachoques (las bolas de espejo de la pista) y «la pista», un hoyo que guarda la bola y la devuelve;
- * a la izquierda, tres blancos que caen; abajo, dos gomas y dos aletas. La bola se lanza por el carril de la derecha.
+ * a la izquierda, tres blancos que caen; abajo, dos gomas sobre carriles interiores anchos que llevan la bola a las
+ * aletas (nada de rincones donde la bola se trabe). La bola se lanza por el carril de la derecha.
  * Unidades de la mesa: 400 × 760 (el dibujo escala).
  */
 
@@ -40,29 +26,41 @@ export const CARRIL_X = 378; // centro del carril de lanzamiento
 export const BOLA_EN_CARRIL = P(CARRIL_X, 700);
 
 const contorno = arco(Math.PI, 2 * Math.PI, 28);
+/** Las gomas: triángulos sobre los carriles interiores (vértices: arriba, abajo, punta hacia la aleta) */
+export const GOMAS_TRI: [Vec, Vec, Vec][] = [
+  [P(54, 466), P(54, 556), P(100, 596)],
+  [P(322, 466), P(322, 556), P(276, 596)],
+];
+/** Pivotes de las aletas y largo */
+export const PIVOTES = [P(110, 664), P(266, 664)] as const;
+
 /** Paredes fijas (sin patada) */
 export const PAREDES: Segmento[] = [
   // Arco de arriba, con la pared izquierda y la exterior del carril
   ...contorno.slice(0, -1).map((p, i) => seg(p, contorno[i + 1])),
-  seg(P(12, 200), P(12, 560)),
+  seg(P(12, 200), P(12, 596)),
   seg(P(392, 200), P(392, 760)),
   // Pared interior del carril
   seg(P(364, 232), P(364, 760)),
-  // Guías hacia las aletas
-  seg(P(12, 560), P(108, 636)),
-  seg(P(364, 560), P(268, 636)),
+  // Carriles interiores: guías anchas que llevan la bola a cada aleta (40 de ancho entre la pared y la goma)
+  // terminan por encima del eje de la aleta (como en una mesa real) para que la bola caiga sobre ella sin escalón
+  seg(P(12, 596), P(101, 648)),
+  seg(P(364, 596), P(275, 648)),
   // Pared de cada goma (los lados que no patean)
-  seg(P(46, 478), P(46, 572)),
-  seg(P(46, 572), P(94, 606)),
-  seg(P(330, 478), P(330, 572)),
-  seg(P(330, 572), P(282, 606)),
+  seg(GOMAS_TRI[0][0], GOMAS_TRI[0][1]),
+  seg(GOMAS_TRI[0][1], GOMAS_TRI[0][2]),
+  seg(GOMAS_TRI[1][0], GOMAS_TRI[1][1]),
+  seg(GOMAS_TRI[1][1], GOMAS_TRI[1][2]),
+  // El desviador de la órbita: la bola que da la vuelta por arriba cae a los carriles y los parachoques (en vez de
+  // bajar pegada a la pared izquierda directo a las aletas)
+  seg(P(36, 108), P(98, 150)),
   // Postes de los carriles de arriba
   ...[112, 152, 192, 232, 272, 312].map((x) => seg(P(x, 108), P(x, 146))),
 ];
 /** La compuerta del carril: deja salir la bola, pero no volver a entrar */
 export const COMPUERTA: Segmento = seg(P(364, 230), P(392, 204), { soloBajando: true });
 /** Las gomas: patean la bola hacia el centro */
-export const GOMAS: Segmento[] = [seg(P(46, 478), P(94, 606), { patada: 430 }), seg(P(330, 478), P(282, 606), { patada: 430 })];
+export const GOMAS: Segmento[] = GOMAS_TRI.map(([a, , c]) => seg(a, c, { elasticidad: 0.55, patada: 420 }));
 
 export type Parachoques = { c: Vec; r: number };
 export const PARACHOQUES: Parachoques[] = [
@@ -83,7 +81,7 @@ const SALVADA_MS = 6000;
 const POZO_MS = 900;
 export const BOLAS = 3;
 
-export type Evento = "parachoques" | "goma" | "aleta" | "carril" | "noche" | "pozo" | "blanco" | "blancos" | "lanzar" | "salvada" | "perdida" | "fin";
+export type Evento = "parachoques" | "goma" | "aleta" | "carril" | "noche" | "pozo" | "blanco" | "blancos" | "lanzar" | "salvada" | "perdida" | "fin" | "empuje";
 
 export type Partida = {
   bola: Bola;
@@ -99,8 +97,11 @@ export type Partida = {
   luz: { parachoques: number[]; gomas: number[]; pozo: number; noche: number };
   guardada: number; // ms que la bola sigue en la pista
   salvadaHasta: number; // reloj de la partida hasta el que una bola perdida vuelve
+  salvable: boolean; // la bola salvada vale una vez por bola (si no, una bola que cae rápido volvería para siempre)
   reloj: number; // ms de partida
   quieta: number; // ms con la bola casi detenida (para destrabarla)
+  ultimaPos: Vec; // dónde estaba la bola al empezar a medir si está quieta
+  empujeHasta: number; // reloj hasta el que no se puede volver a empujar la mesa
   sobreCarril: number; // el carril que la bola está pisando (-1 ninguno): cuenta solo al entrar
   blancosVuelven: number;
   terminada: boolean;
@@ -109,7 +110,7 @@ export type Partida = {
 export function nuevaPartida(): Partida {
   return {
     bola: { p: { ...BOLA_EN_CARRIL }, v: P(0, 0) },
-    aletas: [nuevaAleta(P(114, 646), "izq"), nuevaAleta(P(262, 646), "der")],
+    aletas: [nuevaAleta(PIVOTES[0], "izq"), nuevaAleta(PIVOTES[1], "der")],
     puntaje: 0,
     multiplicador: 1,
     bolas: BOLAS,
@@ -120,8 +121,11 @@ export function nuevaPartida(): Partida {
     luz: { parachoques: PARACHOQUES.map(() => 0), gomas: GOMAS.map(() => 0), pozo: 0, noche: 0 },
     guardada: 0,
     salvadaHasta: 0,
+    salvable: true,
     reloj: 0,
     quieta: 0,
+    ultimaPos: { ...BOLA_EN_CARRIL },
+    empujeHasta: 0,
     sobreCarril: -1,
     blancosVuelven: 0,
     terminada: false,
@@ -130,13 +134,34 @@ export function nuevaPartida(): Partida {
 
 export type Entrada = { izq: boolean; der: boolean; lanzar: boolean };
 
+/** Empujar la mesa (el «tilt» suave de Space Cadet): sacude la bola hacia arriba; una vez cada 0,8 s */
+export function empujar(m: Partida): Evento[] {
+  if (m.enCarril || m.guardada > 0 || m.terminada || m.reloj < m.empujeHasta) return [];
+  m.empujeHasta = m.reloj + 800;
+  m.bola.v.y -= 320;
+  m.bola.v.x += (Math.random() - 0.5) * 220;
+  return ["empuje"];
+}
+
+/** Los bordes de la mesa para el barrido, con su material (como la elasticidad y suavidad de cada pieza en Space Cadet) */
+function bordesDe(m: Partida): Borde[] {
+  return [
+    ...PAREDES.map((s, i) => ({ id: `p${i}`, seg: { ...s, elasticidad: 0.42, suavidad: 0.975 } })),
+    { id: "compuerta", seg: { ...COMPUERTA, elasticidad: 0.3 } },
+    ...GOMAS.map((s, i) => ({ id: `g${i}`, seg: s })),
+    ...PARACHOQUES.map((pc, i) => ({ id: `b${i}`, circ: { c: pc.c, r: pc.r, elasticidad: 0.6, patada: 520 } })),
+    ...BLANCOS.map((s, i) => ({ id: `t${i}`, seg: { ...s, elasticidad: 0.35 }, activo: () => !m.blancos[i] })),
+  ];
+}
+const BORDES = new WeakMap<Partida, Borde[]>();
+
 /** Suelta el lanzador: la bola sale por el carril con la fuerza cargada (siempre alcanza a subir) */
 export function lanzar(m: Partida): Evento[] {
   if (!m.enCarril || m.terminada) return [];
   m.enCarril = false;
   m.bola.v = P(0, -(1380 + 720 * m.carga));
   m.carga = 0;
-  m.salvadaHasta = m.reloj + SALVADA_MS;
+  m.salvadaHasta = m.salvable ? m.reloj + SALVADA_MS : 0;
   return ["lanzar"];
 }
 
@@ -172,36 +197,22 @@ function paso(m: Partida, e: Entrada, dt: number, ev: Evento[]) {
     return;
   }
 
-  b.v.y += GRAVEDAD * dt;
-  const vel = len(b.v);
-  if (vel > VEL_MAX) {
-    b.v.x *= VEL_MAX / vel;
-    b.v.y *= VEL_MAX / vel;
-  }
-  b.p.x += b.v.x * dt;
-  b.p.y += b.v.y * dt;
-
-  for (const s of PAREDES) chocarSegmento(b, s);
-  chocarSegmento(b, COMPUERTA);
-  GOMAS.forEach((g, i) => {
-    if (chocarSegmento(b, g, 0.5) && m.luz.gomas[i] <= 0) {
+  let bordes = BORDES.get(m);
+  if (!bordes) BORDES.set(m, (bordes = bordesDe(m)));
+  const tocados = barrer(b, dt, bordes);
+  for (const id of tocados) {
+    const i = Number(id.slice(1));
+    if (id[0] === "g" && m.luz.gomas[i] <= 0) {
       m.luz.gomas[i] = 160;
       sumar(m, PUNTOS.goma);
       ev.push("goma");
-    }
-  });
-  PARACHOQUES.forEach((pc, i) => {
-    if (chocar(b, pc.c, pc.r, 0.6, 520)) {
+    } else if (id[0] === "b") {
       if (m.luz.parachoques[i] <= 0) {
         sumar(m, PUNTOS.parachoques);
         ev.push("parachoques");
       }
       m.luz.parachoques[i] = 180;
-    }
-  });
-  BLANCOS.forEach((s, i) => {
-    if (m.blancos[i]) return;
-    if (chocarSegmento(b, s, 0.5)) {
+    } else if (id[0] === "t" && !m.blancos[i]) {
       m.blancos[i] = true;
       sumar(m, PUNTOS.blanco);
       ev.push("blanco");
@@ -211,7 +222,7 @@ function paso(m: Partida, e: Entrada, dt: number, ev: Evento[]) {
         ev.push("blancos");
       }
     }
-  });
+  }
   for (const a of m.aletas) chocarAleta(b, a);
 
   // Sensores de los carriles: N·O·C·H·E
@@ -261,24 +272,35 @@ export function avanzar(m: Partida, e: Entrada, ms: number): Evento[] {
     if (m.blancosVuelven === 0) m.blancos = BLANCOS.map(() => false);
   }
 
-  // Bola trabada (casi quieta fuera del carril y de la pista): un empujoncito
-  if (!m.enCarril && m.guardada <= 0 && len(m.bola.v) < 8) {
+  // Bola trabada (como el StuckCounter de Space Cadet): si casi no se movió en medio segundo, fuera del carril y de la
+  // pista, y no la está atajando una aleta levantada, recibe un empujoncito
+  if (!m.enCarril && m.guardada <= 0) {
     m.quieta += total * 1000;
-    if (m.quieta > 2500) {
-      m.bola.v = P((Math.random() - 0.5) * 300, -500);
+    if (m.quieta >= 500) {
+      const atajada = m.aletas.some((f) => (f === m.aletas[0] ? e.izq : e.der) && len(sub(m.bola.p, punta(f))) < f.largo + BOLA_R + ALETA_R);
+      if (len(sub(m.bola.p, m.ultimaPos)) < 3 && !atajada) {
+        m.bola.v = P((Math.random() - 0.5) * 260, -420);
+        ev.push("empuje");
+      }
       m.quieta = 0;
+      m.ultimaPos = { ...m.bola.p };
     }
-  } else m.quieta = 0;
+  } else {
+    m.quieta = 0;
+    m.ultimaPos = { ...m.bola.p };
+  }
 
   // Se fue por abajo
   if (m.bola.p.y > MESA_H + 30) {
     if (m.reloj < m.salvadaHasta) {
       m.enCarril = true;
       m.salvadaHasta = 0;
+      m.salvable = false;
       ev.push("salvada");
     } else {
       m.bolas -= 1;
       m.multiplicador = 1;
+      m.salvable = true;
       if (m.bolas <= 0) {
         m.terminada = true;
         ev.push("perdida", "fin");

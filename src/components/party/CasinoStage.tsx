@@ -1,6 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useWebGL } from "@/lib/useWebGL";
+import type { TiraRodillo } from "./Rodillos3D";
 import type { LiveRound, Participant } from "@/lib/carreteState";
 import {
   blackjackOutcome,
@@ -136,6 +139,9 @@ export default function CasinoStage({ round, participants, size = "md", onPick }
   }
 }
 
+// Los rodillos 3D (three.js) se cargan aparte, solo donde hay una máquina y el equipo tiene WebGL
+const Rodillos3D = dynamic(() => import("./Rodillos3D"), { ssr: false, loading: () => null });
+
 /** Cada rodillo para este tiempo después del anterior; el último termina de caer en SLOT_REVEAL_MS */
 const REEL_STOP_MS = 320;
 export const SLOT_REVEAL_MS = REEL_STOP_MS * 2 + 620;
@@ -198,6 +204,15 @@ function SlotMachine({ reels, kind, tv, compact, label, win }: { reels: SlotSymb
   const glyph = tv ? (compact ? "text-4xl" : "text-6xl") : mini ? "text-sm min-[560px]:text-xl" : "text-2xl";
   const bulbs = tv ? 14 : compact ? 7 : 10;
   const state = reels ? (win ? "slot-win" : "slot-stopping") : "slot-spinning";
+  // Con WebGL, los rodillos son cilindros 3D de verdad; sin él, los de CSS
+  const tresD = useWebGL();
+  const tira3d = useMemo<TiraRodillo>(
+    () => ({
+      simbolos: STRIPS[kind],
+      imagen: (s) => (s.id === "logo" ? FOTO_HOST_AVATAR.src : kind === "bar" ? (s.id === "agua" ? FOTOS_INTRO.agua?.lleno : FOTOS_TRAGOS[s.id]?.src) : undefined),
+    }),
+    [kind],
+  );
   // La tira borrosa que gira: con los símbolos de esa máquina (los de más de una letra, como un rombo)
   const tira = (i: number) => (
     <span aria-hidden className="reel-blur absolute inset-x-0 top-0 flex flex-col items-center gap-3 text-amber-100/70" style={{ animationDelay: `${i * -90}ms` }}>
@@ -235,9 +250,16 @@ function SlotMachine({ reels, kind, tv, compact, label, win }: { reels: SlotSymb
         {/* Bisel cromado con los rodillos y la línea de pago */}
         <div className="slot-bezel relative rounded-2xl p-[3px]">
           <div className={`relative flex rounded-[13px] bg-night-950 ${mini ? "gap-0.5 p-0.5 min-[560px]:gap-1 min-[560px]:p-1" : compact ? "gap-1 p-1" : "gap-1.5 p-1.5"}`}>
+            {tresD && (
+              <div aria-hidden className="reel-3d absolute inset-0 overflow-hidden rounded-[13px]">
+                <Rodillos3D kind={kind} tira={tira3d} resultados={reels} paradaMs={REEL_STOP_MS} />
+              </div>
+            )}
             {[0, 1, 2].map((i) => (
-              <div key={i} className={`reel-window relative overflow-hidden rounded-lg ${box}`}>
-                {reels ? (
+              <div key={i} className={`reel-window relative overflow-hidden rounded-lg ${box} ${tresD ? "reel-window-3d" : ""}`}>
+                {tresD ? (
+                  reels && <span className="sr-only">{reels[i].label}</span>
+                ) : reels ? (
                   <>
                     {/* Cada rodillo sigue girando hasta su turno de parar, y ahí cae el símbolo con un rebote */}
                     <span className="reel-stop absolute inset-0" style={{ animationDelay: `${i * REEL_STOP_MS + 60}ms` }}>

@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { ALETA_R, BOLA_R, type Aleta } from "@/lib/flipper/fisica";
-import { BLANCOS, BOLA_EN_CARRIL, COMPUERTA, GOMAS, MESA_H, MESA_W, PARACHOQUES, PAREDES, type Partida } from "@/lib/flipper/mesa";
+import { BLANCOS, BOLA_EN_CARRIL, COMPUERTA, GOMAS, GOMAS_TRI, MESA_H, MESA_W, PARACHOQUES, PAREDES, type Partida } from "@/lib/flipper/mesa";
 import { dibujarLuces, MORADO, NEON, ORO, pintarFondo } from "./flipperDibujo";
 
 /*
@@ -150,18 +150,8 @@ function Parachoques({ partida }: { partida: React.RefObject<Partida> }) {
 function Gomas({ partida }: { partida: React.RefObject<Partida> }) {
   const tri = useMemo(
     () =>
-      [
-        [
-          [46, 478],
-          [46, 572],
-          [94, 606],
-        ],
-        [
-          [330, 478],
-          [330, 572],
-          [282, 606],
-        ],
-      ].map((pts) => {
+      GOMAS_TRI.map((v) => v.map((q) => [q.x, q.y] as const))
+        .map((pts) => {
         const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(X(x), -Z(y))));
         const geo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 });
         geo.rotateX(-Math.PI / 2);
