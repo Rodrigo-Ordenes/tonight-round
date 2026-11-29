@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Disc3, GlassWater, Gamepad2, Radio, Sofa, Spade, Volume2, VolumeX, WifiOff, X } from "lucide-react";
 import MusicDock from "@/components/music/MusicDock";
+import SoundScape from "@/components/music/SoundScape";
 import { useActiveCode } from "@/lib/useActiveCode";
 import { SOLO, useCarreteStore } from "@/store/useCarreteStore";
 import { syncStatus } from "@/lib/syncStatus";
@@ -17,6 +18,8 @@ import LiveNudge from "@/components/live/LiveNudge";
 import CheersOverlay from "@/components/live/CheersOverlay";
 import { useDragDismiss } from "@/lib/useDragDismiss";
 import { FOTO_HOST_AVATAR } from "@/data/fotosEscena";
+import HostChat from "@/components/host/HostChat";
+import { temaDe } from "@/lib/temaApartado";
 
 /**
  * Los apartados del club: Sala (crear sala, la compra y la cuenta), Bar, Casino y Música. Juegos aparece solo con una
@@ -29,6 +32,18 @@ const NAV_BASE = [
   { key: "musica", href: "/musica", label: "Música", icon: Disc3 },
 ] as const;
 const NAV_JUEGOS = { key: "juegos", href: "/juegos", label: "Juegos", icon: Gamepad2 } as const;
+
+/** La foto de cada apartado: se pide apenas el dedo o el mouse se acerca a su botón, para llegar con ella ya cargada */
+const FOTO_APARTADO: Record<string, string> = { sala: "lounge", bar: "barra", casino: "casino", musica: "musica", juegos: "lounge" };
+const precargadas = new Set<string>();
+function precargarApartado(key: string) {
+  const foto = FOTO_APARTADO[key];
+  if (!foto || precargadas.has(foto)) return;
+  precargadas.add(foto);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = `/fotos/ambiente/${foto}-sm.webp`;
+}
 type NavItem = (typeof NAV_BASE)[number] | typeof NAV_JUEGOS;
 
 export function BrandMark({ className = "" }: { className?: string }) {
@@ -71,15 +86,33 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const { code, hydrated } = useActiveCode();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [hostOpen, setHostOpen] = useState(false);
   const sheet = useDragDismiss(() => setSheetOpen(false));
 
-  useEffect(() => setSheetOpen(false), [pathname]);
-
-  // PWA: caché offline (solo en producción para no interferir con el hot reload)
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    setSheetOpen(false);
+    setHostOpen(false);
+  }, [pathname]);
+
+  // La barra de estado del teléfono toma el tono del apartado (V15)
+  useEffect(() => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", temaDe(pathname)));
+  }, [pathname]);
+
+  // PWA: caché offline, solo en producción y nunca en un servidor local. En localhost el service worker se quedaba con
+  // archivos de compilaciones anteriores y, en navegadores embebidos, sus pedidos fallaban: al cambiar de vista la
+  // página quedaba en negro. En un equipo local, además, se quita el que haya quedado registrado.
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.hostname.endsWith(".localhost");
+    if (local) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((r) => void r.unregister()))
+        .catch(() => undefined);
+      return;
     }
+    if (process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => undefined);
   }, []);
 
   const isTv = pathname.startsWith("/carrete/tv");
@@ -87,6 +120,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const hasRoom = hydrated && code !== SOLO;
   const room = useCarreteStore(hasRoom ? code : SOLO);
   const sync = syncStatus({ online: room.online, pending: room.pending });
+  const yo = room.participants.find((p) => p.id === room.meId);
+  const maneja = yo?.role === "driver";
   const NAV: readonly NavItem[] = hasRoom ? [...NAV_BASE, NAV_JUEGOS] : NAV_BASE;
 
   // La Sala abarca la compra, la cuenta y la sala misma (no la TV)
@@ -155,6 +190,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <Radio className="h-4 w-4" aria-hidden /> En vivo
                 </button>
               )}
+              {!isGateway && (
+                // En el celular el host vive aquí arriba: abajo taparía la bandeja de opciones del apartado
+                <button
+                  type="button"
+                  onClick={() => setHostOpen(true)}
+                  aria-label="Conversar con el host"
+                  aria-haspopup="dialog"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-indigo-400/35 bg-night-900/70 transition-transform active:scale-[0.96] lg:hidden"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={FOTO_HOST_AVATAR.src} alt="" aria-hidden width={FOTO_HOST_AVATAR.w} height={FOTO_HOST_AVATAR.h} decoding="async" className="h-7 w-auto select-none object-contain" />
+                </button>
+              )}
               <MuteButton compact />
               <CountrySelector variant="compact" />
             </div>
@@ -175,6 +223,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* El reproductor de la noche: vive aquí para que la música no se corte al cambiar de apartado */}
       <MusicDock />
+      <SoundScape />
       {hasRoom && <LiveNudge code={code} />}
       {hasRoom && <CheersOverlay code={code} />}
 
@@ -194,6 +243,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.key}
                 href={href}
                 aria-current={active ? "page" : undefined}
+                onPointerEnter={() => precargarApartado(item.key)}
+                onFocus={() => precargarApartado(item.key)}
                 className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] text-xs font-bold transition-colors duration-300 [@media(max-height:480px)]:h-10 ${
                   active ? "text-night-950" : "text-slate-400"
                 }`}
@@ -206,12 +257,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {/* ---------- Botón flotante del host (solo escritorio, fuera de la portada y la TV) ---------- */}
+      {/* ---------- El host: conversar con él (en escritorio flota abajo; en el celular está en la barra de arriba) ---------- */}
       {!isGateway && (
-        <Link
-          href="/"
-          aria-label="Volver al inicio con el host"
-          className="group fixed bottom-5 right-6 z-40 hidden items-center gap-2 rounded-full border border-indigo-400/35 bg-night-900/85 py-2 pl-2.5 pr-3.5 shadow-neon backdrop-blur-xl transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-purple-400/60 lg:inline-flex"
+        <button
+          type="button"
+          onClick={() => setHostOpen(true)}
+          aria-label="Conversar con el host"
+          aria-haspopup="dialog"
+          className="group fixed bottom-5 right-6 z-40 hidden items-center gap-2 rounded-full border border-indigo-400/35 bg-night-900/85 py-2 pl-2.5 pr-3.5 shadow-neon backdrop-blur-xl transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-purple-400/60 active:scale-[0.96] lg:inline-flex"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -224,8 +277,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             className="h-10 w-auto select-none object-contain transition-transform duration-200 ease-out group-hover:scale-105"
           />
           <span className="font-display text-xs font-bold tracking-[0.06em] text-indigo-100 group-hover:text-white">Host</span>
-        </Link>
+        </button>
       )}
+      {hostOpen && <HostChat onClose={() => setHostOpen(false)} pathname={pathname} maneja={maneja} />}
 
       {/* ---------- Sala en vivo: hoja desde abajo en el celular, cajón desde la derecha en escritorio ---------- */}
       {sheetOpen && (

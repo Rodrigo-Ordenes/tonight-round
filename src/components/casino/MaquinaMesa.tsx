@@ -21,8 +21,8 @@ const DICE: Partial<Record<LiveGame, string[]>> = {
 export default function MaquinaMesa({ game, credits, addCredits }: { game: LiveGame; credits: number; addCredits: (delta: number) => void }) {
   return (
     <MesaShell id={game} title={NOMBRE[game] ?? "La máquina"} credits={credits} lines={DICE[game] ?? ["Tira la palanca."]} host="abajo">
-      <div className="slot-marquee mx-auto mt-3 w-full max-w-3xl">
-        <div className="relative space-y-4 rounded-[22px] p-3 sm:p-5">{game === "frutillita" ? <FrutillitaSolo credits={credits} addCredits={addCredits} /> : <ClassicSolo game={game} addCredits={addCredits} big />}</div>
+      <div className={`slot-marquee mx-auto mt-3 w-full ${game === "jackpot" ? "max-w-5xl" : "max-w-3xl"}`}>
+        <div className={`relative space-y-4 rounded-[22px] sm:p-5 ${game === "jackpot" ? "p-1.5" : "p-3"}`}>{game === "frutillita" ? <FrutillitaSolo credits={credits} addCredits={addCredits} /> : <ClassicSolo game={game} addCredits={addCredits} big />}</div>
       </div>
     </MesaShell>
   );

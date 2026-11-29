@@ -48,7 +48,7 @@ export default function SectionStage({
   active?: string | null;
   compact?: boolean;
   sound?: keyof typeof sfx;
-  /** `casino`: paño esmeralda, oro y marfil en vez del neón azul y morado */
+  /** `casino`: paño rojo, oro, amarillo y negro en vez del neón azul y morado */
   theme?: "neon" | "casino";
   aside?: React.ReactNode;
   children?: React.ReactNode;
@@ -106,8 +106,8 @@ export default function SectionStage({
                     ? o.primary
                       ? "casino-gold border-[#F7E3A1]/70 text-[#0B0B0F] shadow-[0_18px_50px_-18px_rgba(212,175,55,0.85)]"
                       : on
-                        ? "border-[#ECC85F]/80 bg-[#1F6F54]/70 text-[#F5F0E6]"
-                        : "border-[#D4AF37]/35 bg-[#0E3B2E]/65 text-[#F5F0E6] hover:border-[#ECC85F]/70"
+                        ? "border-[#ECC85F]/80 bg-[#8E1520]/70 text-[#F5F0E6]"
+                        : "border-[#D4AF37]/35 bg-[#4A0B12]/65 text-[#F5F0E6] hover:border-[#ECC85F]/70"
                     : o.primary
                       ? "border-indigo-300/60 bg-indigo-500 text-night-950 shadow-[0_18px_50px_-18px_rgba(103,170,255,0.8)]"
                       : on

@@ -53,7 +53,7 @@ export function ToolSlot({ mode, label, theme = "neon", host, children }: { mode
       className={
         marco
           ? `fixed z-30 overflow-y-auto overscroll-contain rounded-2xl border shadow-lift outline-none backdrop-blur-xl transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
-              casino ? "theme-casino border-[#D4AF37]/35 bg-[#07231B]/90" : "border-white/10 bg-night-950/85"
+              casino ? "theme-casino border-[#D4AF37]/35 bg-[#170507]/90" : "border-white/10 bg-night-950/85"
             } ${shown ? "scale-100 opacity-100" : "pointer-events-none scale-[0.98] opacity-0"}`
           : "relative"
       }

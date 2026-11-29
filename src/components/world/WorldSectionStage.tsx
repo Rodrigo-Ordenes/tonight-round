@@ -20,6 +20,13 @@ type Props = React.ComponentProps<typeof SectionStage>;
  */
 export default function WorldSectionStage(props: Props) {
   const world = useWorld();
+  // Mientras se espera al 3D, el nivel 0 está montado pero no se ve (la foto del lugar ocupa la pantalla)
+  if (world?.espera && world.level === 0)
+    return (
+      <div className="invisible" data-mundo-espera="">
+        <SectionStage {...props} />
+      </div>
+    );
   if (!world || world.level === 0) return <SectionStage {...props} />;
   return <WorldStage {...props} />;
 }

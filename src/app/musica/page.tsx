@@ -1,6 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import MusicaSection from "@/components/rooms/MusicaSection";
+import FotoWorld from "@/components/world/foto/FotoWorld";
 
 export const metadata: Metadata = {
   title: "La pista · Tonight",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function MusicaPage() {
-  return <MusicaSection />;
+  return (
+    <FotoWorld lugar="musica">
+      <MusicaSection />
+    </FotoWorld>
+  );
 }

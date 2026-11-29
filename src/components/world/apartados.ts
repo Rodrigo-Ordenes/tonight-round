@@ -12,7 +12,7 @@ const mismas = (vistas: readonly string[]) => Object.fromEntries(vistas.map((v) 
 /** Las estaciones del bar (`ESTACIONES` en BarSection) */
 const BAR = ["preparar", "sinalcohol", "recetario", "piscolometro", "diccionario"] as const;
 /** Las mesas del casino (`MESAS` en src/app/casino/[mesa]/page.tsx) */
-const MESAS = ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot"] as const;
+const MESAS = ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot", "flipper", "luces"] as const;
 
 export const MAPAS: Readonly<Record<"bar" | "casino" | "sala" | "musica", WorldMap>> = {
   bar: {

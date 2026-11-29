@@ -33,7 +33,7 @@ describe("casino de puntos", () => {
 
   it("ruleta europea: el cero es verde y solo paga a quien apostó al cero", () => {
     expect(rouletteColor(0)).toBe("verde");
-    expect(rouletteColor(1)).toBe("morado");
+    expect(rouletteColor(1)).toBe("rojo");
     expect(rouletteColor(2)).toBe("negro");
     expect(rouletteWins("par", 0)).toBe(false);
     expect(rouletteWins("cero", 0)).toBe(true);
@@ -55,7 +55,7 @@ describe("casino de puntos", () => {
 
   it("la ronda se resuelve con puntos para cada participante que jugó", () => {
     for (const game of ["tragamonedas", "tragabar", "jackpot", "ruleta", "blackjack"] as const) {
-      const votes = game === "ruleta" ? { a: "par", b: "morado", c: "cero" } : game === "blackjack" ? { a: "m", b: "pm", c: "d" } : game === "jackpot" ? { a: "1", b: "2", c: "3" } : { a: "tirar", b: "tirar", c: "tirar" };
+      const votes = game === "ruleta" ? { a: "par", b: "rojo", c: "cero" } : game === "blackjack" ? { a: "m", b: "pm", c: "d" } : game === "jackpot" ? { a: "1", b: "2", c: "3" } : { a: "tirar", b: "tirar", c: "tirar" };
       const res = resolveParty(round(game, votes), people);
       expect(res.rows).toHaveLength(3);
       expect(res.headline.length).toBeGreaterThan(5);

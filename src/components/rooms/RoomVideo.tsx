@@ -69,7 +69,7 @@ export default function RoomVideo({ name, className = "", veil = "bottom" }: { n
       {veil === "left" && <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,9,0.9)_0%,rgba(6,6,9,0.55)_42%,rgba(6,6,9,0.2)_100%),linear-gradient(180deg,rgba(6,6,9,0.6)_0%,transparent_30%,transparent_70%,#090A0D_100%)]" />}
       {veil === "full" && <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,6,9,0.78)_0%,rgba(6,6,9,0.86)_100%)]" />}
       {/* El casino: penumbra de paño esmeralda y laca negra, con la luz cálida de la lámpara sobre la mesa */}
-      {veil === "casino" && <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_0%,rgba(236,200,95,0.12),transparent_60%),linear-gradient(180deg,rgba(11,11,15,0.7)_0%,rgba(14,59,46,0.28)_36%,rgba(7,35,27,0.55)_66%,#07231B_100%)]" />}
+      {veil === "casino" && <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_0%,rgba(236,200,95,0.12),transparent_60%),linear-gradient(180deg,rgba(11,11,15,0.7)_0%,rgba(74, 11, 18,0.28)_36%,rgba(7,35,27,0.55)_66%,#170507_100%)]" />}
       {veil === "casino-full" && <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,15,0.8)_0%,rgba(7,35,27,0.88)_100%)]" />}
     </div>
   );

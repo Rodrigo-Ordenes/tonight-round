@@ -19,7 +19,7 @@ async function phone(browser: Browser, url: string, name: string): Promise<Page>
 }
 
 const ROUNDS = [
-  { game: "Ruleta del casino", picks: [[/Ficha a morado/, /Ficha a el 17/, /^Apostar$/], [/Ficha a cero/, /^Apostar$/]], result: /Salió el \d+/ },
+  { game: "Ruleta del casino", picks: [[/Ficha a rojo/, /Ficha a el 17/, /^Apostar$/], [/Ficha a cero/, /^Apostar$/]], result: /Salió el \d+/ },
   { game: "Blackjack contra el host", picks: [/Plantarme|Cobrar/, /Plantarme|Cobrar/], result: /El host hizo \d+/, hit: true },
   { game: "Tragamonedas del bar", picks: [/Tirar la palanca/, /Tirar la palanca/], result: /Jackpot|Pagó la máquina|Premios chicos|Los rodillos no pagaron/ },
 ];
@@ -88,17 +88,19 @@ test("Casino en este computador: sin sala ni celulares, se juega y corren los cr
   // frutillas empieza «La vuelta»: con «Cobrar ya» se salta y lo que falta entra de una
   const lever = mesa.getByRole("button", { name: /Tirar la palanca/ });
   const items = mesa.getByRole("list", { name: "Tus últimas tiradas" }).getByRole("listitem");
-  const settle = async (n: number) =>
+  // Tirar hasta que la tirada n quede anotada. Si el clic se pierde (la máquina cambia de alto entre tiradas y en una
+  // máquina lenta el clic puede caer fuera), se vuelve a tirar, pero solo con la palanca libre y la tirada sin anotar:
+  // nunca dos tiradas de una
+  const tirar = async (n: number) =>
     expect(async () => {
       const cobrar = mesa.getByRole("button", { name: "Cobrar ya" });
       if (await cobrar.isVisible()) await cobrar.click();
-      await expect(items).toHaveCount(n, { timeout: 2_000 });
-    }).toPass({ timeout: 40_000 });
-  await lever.click();
-  await settle(1);
+      if ((await items.count()) < n && (await lever.isEnabled())) await lever.click({ timeout: 3_000 }).catch(() => undefined);
+      await expect(items).toHaveCount(n, { timeout: 3_000 });
+    }).toPass({ timeout: 45_000 });
+  await tirar(1);
   await expect(lever).toBeEnabled({ timeout: 10_000 });
-  await lever.click();
-  await settle(2);
+  await tirar(2);
   await expect(mesa.getByRole("button", { name: /Otra vez/ })).toHaveCount(0);
 });
 
@@ -134,9 +136,38 @@ test("Ruleta en la mesa: fichas en el paño, la bola gira y la mesa paga", async
   await page.waitForURL(/\/casino\/ruleta$/);
   const mesa = page.locator('[data-mesa="ruleta"]');
   await mesa.getByRole("button", { name: "Ficha a el 17" }).click();
-  await mesa.getByRole("button", { name: "Ficha a morado" }).click();
+  await mesa.getByRole("button", { name: "Ficha a rojo" }).click();
   await mesa.getByRole("button", { name: /Girar/ }).click();
   await expect(mesa.getByText("No va más. La bola gira…")).toBeVisible();
   await expect(mesa.getByRole("list", { name: "Tus últimas bolas" }).getByRole("listitem")).toHaveCount(1, { timeout: 15_000 });
   await expect(mesa.getByRole("button", { name: "Repetir apuesta" })).toBeEnabled();
+});
+
+// Las máquinas del casino a solas: sus rodillos y lámparas se ven con alto de verdad (una regla de CSS dejó una vez los
+// de la Frutillita en cero) y se puede jugar
+test.describe("Máquinas del casino", () => {
+  const alto = async (page: Page, sel: string) => Math.min(...(await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))));
+  test("la Frutillita muestra sus rodillos y tira", async ({ page }) => {
+    await page.addInitScript(SEEN);
+    await page.goto("/casino/frutillita");
+    await expect(page.locator(".fruta-cell").first()).toBeVisible();
+    expect(await alto(page, ".fruta-cell")).toBeGreaterThan(30);
+    await page.getByRole("button", { name: /Tirar$/ }).last().click();
+    await expect(page.getByRole("button", { name: /Tirar$/ }).last()).toBeEnabled({ timeout: 20_000 });
+  });
+  test("la tragamonedas muestra sus tres rodillos", async ({ page }) => {
+    await page.addInitScript(SEEN);
+    await page.goto("/casino/tragamonedas");
+    await expect(page.locator(".reel-window")).toHaveCount(3);
+    expect(await alto(page, ".reel-window")).toBeGreaterThan(40);
+  });
+  test("la de luces tiene sus 24 lámparas, apuesta y juega", async ({ page }) => {
+    await page.addInitScript(SEEN);
+    await page.goto("/casino/luces");
+    await expect(page.locator(".luces-lampara")).toHaveCount(24);
+    expect(await alto(page, ".luces-lampara")).toBeGreaterThan(20);
+    await page.getByRole("button", { name: /Apostar a Cereza/ }).click();
+    await page.getByRole("button", { name: /Jugar · 1/ }).click();
+    await expect(page.locator(".luces-visor [aria-live]")).toHaveText(/Paga|Cayó en/, { timeout: 15_000 });
+  });
 });

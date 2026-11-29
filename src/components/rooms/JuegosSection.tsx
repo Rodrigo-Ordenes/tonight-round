@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import SectionStage, { type StageOption } from "./SectionStage";
+import { type StageOption } from "./SectionStage";
+import WorldSectionStage from "@/components/world/WorldSectionStage";
 import GameDeck from "@/components/games/GameDeck";
 import { useActiveCode } from "@/lib/useActiveCode";
 import { useRoomActions } from "@/lib/useRoomActions";
@@ -24,7 +25,7 @@ export default function JuegosSection() {
       { id: "casino", label: "Ir al casino", hint: "Blackjack, ruleta y la Frutillita, solo con puntos", icon: "🎰", href: "/casino" },
     ];
     return (
-      <SectionStage
+      <WorldSectionStage
         id="juegos"
         video="sala"
         eyebrow="Juegos de la sala"
@@ -33,12 +34,12 @@ export default function JuegosSection() {
         options={options}
       >
         <GameDeck live={false} />
-      </SectionStage>
+      </WorldSectionStage>
     );
   }
 
   return (
-    <SectionStage
+    <WorldSectionStage
       id="juegos"
       video="sala"
       eyebrow={`Sala ${room} · en vivo`}
@@ -47,6 +48,6 @@ export default function JuegosSection() {
       compact
     >
       <GameDeck />
-    </SectionStage>
+    </WorldSectionStage>
   );
 }

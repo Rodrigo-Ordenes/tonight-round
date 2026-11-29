@@ -1,6 +1,6 @@
 import React from "react";
 
-export type Ambiente = "bar" | "club" | "casino" | "musica" | "previa";
+export type Ambiente = "bar" | "club" | "casino" | "musica" | "previa" | "barra" | "lounge" | "barra-copa" | "barra-contra" | "barra-bandeja" | "casino-ruleta" | "casino-blackjack";
 
 /**
  * Foto real de ambiente (public/fotos/ambiente, Unsplash, ver CREDITOS.md) como el plano más lejano de una escena:

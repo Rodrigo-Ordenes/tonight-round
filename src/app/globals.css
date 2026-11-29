@@ -1380,9 +1380,64 @@ main .grid > * {
 }
 
 /* --- Casino de puntos (CasinoStage) ------------------------------------------------------------------------------ */
+/* El contorno de la máquina: copete arqueado (slot-topper), cuerpo con filo dorado y rieles cromados a los lados, y
+   pedestal. Los colores son los del casino: negro, rojo profundo y dorado */
 .slot-cabinet {
-  background: linear-gradient(180deg, #2f3037 0%, #131318 46%, #090a0d 100%);
-  box-shadow: inset 0 1px 0 rgba(236, 236, 241, 0.18), 0 0 0 1px rgba(103, 170, 255, 0.25), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, #2a1418 0%, #150a0c 42%, #090a0d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.16),
+    0 0 0 1.5px rgba(212, 175, 55, 0.7),
+    0 0 0 4px #0b0b0f,
+    0 0 0 5px rgba(212, 175, 55, 0.22),
+    0 0 26px rgba(228, 184, 83, 0.14),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+.slot-cabinet::before,
+.slot-cabinet::after {
+  content: "";
+  position: absolute;
+  top: 14%;
+  bottom: 18%;
+  width: 4px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f0f7ff, #8b8c96 30%, #3e3f47 55%, #c9cbd4 80%, #5c5e68);
+  pointer-events: none;
+}
+.slot-cabinet::before { left: -7px; }
+.slot-cabinet::after { right: -7px; }
+.slot-topper {
+  margin-bottom: -2px;
+  border-radius: 50% 50% 10px 10px / 78% 78% 10px 10px;
+  background:
+    radial-gradient(120% 160% at 50% 0%, rgba(228, 184, 83, 0.3), transparent 62%),
+    linear-gradient(180deg, #3d0d13, #14070a);
+  box-shadow: inset 0 0 0 1.5px rgba(236, 200, 95, 0.8), 0 -4px 18px rgba(228, 184, 83, 0.18);
+}
+.slot-base {
+  background: linear-gradient(180deg, #2f3037, #131318 60%, #090a0d);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 20px -10px rgba(0, 0, 0, 0.9);
+}
+.slot-button { background: linear-gradient(180deg, #fcd98a, #a87d1c); box-shadow: 0 0 6px rgba(228, 184, 83, 0.45); }
+.slot-button:nth-child(2) { background: linear-gradient(180deg, #ff7a86, #a50f1c); box-shadow: 0 0 6px rgba(255, 77, 94, 0.45); }
+/* Cuando paga, el gabinete entero se enciende */
+.slot-win .slot-cabinet {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.2),
+    0 0 0 1.5px rgba(252, 217, 138, 0.95),
+    0 0 0 4px #0b0b0f,
+    0 0 0 5px rgba(252, 217, 138, 0.5),
+    0 0 44px rgba(228, 184, 83, 0.45),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+/* Al parar: la tira borrosa se apaga justo cuando cae el símbolo (sin animación, ni se ve) */
+.reel-stop { opacity: 0; }
+@keyframes reel-stop-out { from { opacity: 1; } to { opacity: 0; } }
+/* El resultado escrito aparece cuando ya pararon los rodillos */
+@keyframes tras-rodillos-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .reel-stop { animation: reel-stop-out 140ms ease-out both; }
+  .tras-rodillos { animation: tras-rodillos-in 260ms cubic-bezier(0.23, 1, 0.32, 1) 1.26s both; }
+  .slot-win .slot-cabinet { transition: box-shadow 300ms ease-out 1.2s; }
 }
 .reel-window {
   background: linear-gradient(180deg, #23232a 0%, #131318 22%, #1b1b21 78%, #23232a 100%);
@@ -1423,13 +1478,13 @@ main .grid > * {
 }
 .bj-felt {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(140, 227, 190, 0.16), transparent 60%),
+    radial-gradient(120% 90% at 50% 0%, rgba(242, 194, 48, 0.14), transparent 60%),
     radial-gradient(100% 70% at 50% 100%, rgba(0, 0, 0, 0.55), transparent 70%),
-    #0d1f17;
+    #170507;
   box-shadow: inset 0 0 0 6px rgba(43, 27, 18, 0.9), inset 0 0 0 7px rgba(228, 184, 83, 0.35);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .reel-blur { animation: reel-blur 380ms linear infinite; filter: blur(1.5px); }
+  .reel-blur { animation: reel-blur 260ms linear infinite; filter: blur(1.4px); }
   .reel-land { animation: reel-land 620ms cubic-bezier(0.23, 1, 0.32, 1) both; }
   .roulette-spin { transition: transform 5.5s cubic-bezier(0.12, 0.62, 0.08, 1); }
   .jackpot-win::before { animation: jackpot-glow 1.6s ease-in-out infinite; }
@@ -1469,7 +1524,6 @@ main .grid > * {
 }
 
 /* Gabinete de tragamonedas real: marquesina, ampolletas, bisel cromado, línea de pago, perilla y bandeja */
-.slot-marquee { background: radial-gradient(120% 140% at 50% 0%, rgba(103, 170, 255, 0.22), transparent 60%), #090a0d; }
 .slot-bulb {
   width: 7px; height: 7px; border-radius: 9999px;
   background: radial-gradient(circle at 35% 30%, #fcf7eb, #e4b853 55%, #8d6a00);
@@ -1484,7 +1538,7 @@ main .grid > * {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, transparent 28%, transparent 72%, rgba(0, 0, 0, 0.75) 100%);
 }
-.slot-knob { background: radial-gradient(circle at 35% 30%, #d793ff, #7712a2); box-shadow: 0 0 14px rgba(185, 62, 243, 0.7); }
+.slot-knob { background: radial-gradient(circle at 35% 30%, #ff7a86, #a50f1c); box-shadow: 0 0 14px rgba(179, 18, 31, 0.7); }
 .slot-tray { background: linear-gradient(180deg, #090a0d, #2f3037); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(236, 236, 241, 0.25); }
 @keyframes bulb-chase { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes bulb-win { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
@@ -1506,7 +1560,7 @@ main .grid > * {
   .roulette-ball-drop { animation: ball-drop 5.5s ease-out both; }
 }
 /* Paño de la ruleta: fieltro, fichas con canto y el número que salió */
-.roulette-felt { background: radial-gradient(120% 90% at 50% 0%, rgba(140, 227, 190, 0.12), transparent 60%), #0d1f17; box-shadow: inset 0 0 0 2px rgba(228, 184, 83, 0.35); }
+.roulette-felt { background: radial-gradient(120% 90% at 50% 0%, rgba(140, 227, 190, 0.12), transparent 60%), #170507; box-shadow: inset 0 0 0 2px rgba(228, 184, 83, 0.35); }
 .roulette-chip {
   right: 4px; top: 50%; margin-top: -0.6rem;
   background: radial-gradient(circle, #fcf7eb 0 45%, #e4b853 46% 62%, #fcf7eb 63% 70%, #8d6a00 71%);
@@ -1550,7 +1604,7 @@ main .grid > * {
 .bj-felt-v2 {
   border-radius: 22px 22px 48% 48% / 22px 22px 34% 34%;
   background:
-    radial-gradient(70% 60% at 50% 30%, rgba(140, 227, 190, 0.16), transparent 70%),
+    radial-gradient(70% 60% at 50% 30%, rgba(242, 194, 48, 0.14), transparent 70%),
     radial-gradient(120% 90% at 50% 110%, rgba(0, 0, 0, 0.6), transparent 60%),
     repeating-radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 4px),
     #0c3328;
@@ -1591,7 +1645,7 @@ main .grid > * {
   background:
     repeating-linear-gradient(45deg, rgba(228, 184, 83, 0.22) 0 1px, transparent 1px 7px),
     repeating-linear-gradient(-45deg, rgba(228, 184, 83, 0.22) 0 1px, transparent 1px 7px),
-    linear-gradient(160deg, #23105e, #0a2f5c);
+    linear-gradient(160deg, #7a0d18, #3d070c);
   box-shadow: inset 0 0 0 3px #f2efe6, inset 0 0 0 4px rgba(228, 184, 83, 0.7), 0 10px 18px -8px rgba(0, 0, 0, 0.85);
 }
 
@@ -1602,9 +1656,9 @@ main .grid > * {
     repeating-conic-gradient(var(--chip) 0 22.5deg, #f7f3e8 22.5deg 45deg);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
-.casino-chip-azul { --chip: #0b4c96; }
-.casino-chip-morado { --chip: #7a16a8; }
-.casino-chip-oro { --chip: #b8891f; }
+.casino-chip-azul { --chip: #121217; }
+.casino-chip-morado { --chip: #b3121f; }
+.casino-chip-oro { --chip: #d9a521; }
 
 /* Ruleta: la bola rebota en los rombos antes de caer */
 .roulette-ball-drop2 { transform-box: view-box; transform-origin: 0 0; }
@@ -1627,18 +1681,18 @@ main .grid > * {
 
 /* ===== La Frutillita 5×3 (FrutillitaMachine) ===== */
 .frutillita-cabinet {
-  background: radial-gradient(120% 70% at 50% 0%, rgba(103, 170, 255, 0.22), transparent 60%), linear-gradient(180deg, #14185a, #0a0d33 55%, #070818);
-  box-shadow: inset 0 0 0 2px rgba(137, 189, 255, 0.45), inset 0 0 0 5px #070818, inset 0 0 0 6px rgba(228, 184, 83, 0.5), 0 40px 70px -30px rgba(0, 0, 0, 0.95), 0 0 50px -10px rgba(103, 170, 255, 0.35);
+  background: radial-gradient(120% 70% at 50% 0%, rgba(242, 194, 48, 0.18), transparent 60%), linear-gradient(180deg, #5a0b12, #2a0508 55%, #0b0b0f);
+  box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.6), inset 0 0 0 5px #0b0b0f, inset 0 0 0 6px rgba(228, 184, 83, 0.5), 0 40px 70px -30px rgba(0, 0, 0, 0.95), 0 0 50px -10px rgba(179, 18, 31, 0.35);
 }
-.fruta-cell { background: linear-gradient(180deg, #c9d8ff, #94a9e6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 -6px 10px rgba(20, 24, 90, 0.35); transition: box-shadow 200ms ease, background 200ms ease; }
-.fruta-cell.is-frutilla { background: radial-gradient(circle at 50% 45%, #f6e8ff, #d793ff 70%); }
+.fruta-cell { background: linear-gradient(180deg, #fbf6ea, #e6d7b6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 -6px 10px rgba(90, 50, 10, 0.3); transition: box-shadow 200ms ease, background 200ms ease; }
+.fruta-cell.is-frutilla { background: radial-gradient(circle at 50% 45%, #fff6dc, #f2c230 72%); }
 .fruta-cell.is-lit { background: linear-gradient(180deg, #fff6d8, #f3d98f); box-shadow: inset 0 0 0 2px #fff, 0 0 18px rgba(243, 217, 143, 0.9); }
 .reel-window .fruta-blur { filter: blur(2px); }
 @keyframes fruta-blur { from { transform: translate3d(0, -50%, 0); } to { transform: translate3d(0, 0, 0); } }
 .vuelta-casilla { background: linear-gradient(180deg, #1b2070, #0b0f3a); box-shadow: inset 0 0 0 1px rgba(137, 189, 255, 0.35); transition: background 90ms linear, box-shadow 90ms linear, transform 90ms linear; }
 .vuelta-casilla.is-salida { background: linear-gradient(180deg, #2a2b33, #131318); }
 .vuelta-casilla.is-on { background: linear-gradient(180deg, #fff6d8, #f3d98f); box-shadow: 0 0 0 2px #fff, 0 0 22px 4px rgba(243, 217, 143, 0.9); transform: translate(-50%, -50%) scale(1.12) !important; }
-.vuelta-casilla.is-win { box-shadow: 0 0 0 3px #fff, 0 0 34px 10px rgba(185, 62, 243, 0.9); }
+.vuelta-casilla.is-win { box-shadow: 0 0 0 3px #fff, 0 0 34px 10px rgba(242, 194, 48, 0.9); }
 @media (prefers-reduced-motion: no-preference) {
   .reel-window .fruta-blur { animation: fruta-blur 300ms linear infinite; }
 }
@@ -1646,12 +1700,12 @@ main .grid > * {
 .machine-btn {
   display: inline-flex; min-height: 52px; min-width: 5.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
   border-radius: 0.9rem; padding: 0.35rem 0.9rem; color: #f0f7ff;
-  background: linear-gradient(180deg, #2b3290, #141858); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(137, 189, 255, 0.45), 0 8px 18px -8px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, #8e1520, #4a0b12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(212, 175, 55, 0.6), 0 8px 18px -8px rgba(0, 0, 0, 0.9);
   transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), filter 120ms ease;
 }
 .machine-btn:active { transform: translateY(2px) scale(0.97); }
 .machine-btn:disabled { filter: grayscale(0.6) brightness(0.7); }
-.machine-btn-go { background: linear-gradient(180deg, #d793ff, #7a16a8); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(185, 62, 243, 0.6); }
+.machine-btn-go { background: linear-gradient(180deg, #f7e3a1, #d4af37 55%, #a8811f); color: #0b0b0f; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(242, 194, 48, 0.55); }
 
 /* ---------- La sala: sonido del club y la carta del host ---------- */
 /* Barras de ecualizador al tempo del club (118 BPM: 0,508 s por tiempo) */
@@ -1777,12 +1831,12 @@ main .grid > * {
   }
 }
 
-/* ---------- El casino: paño esmeralda, oro y marfil (Emerald Velvet / Gilded Noir) ---------- */
+/* ---------- El casino: paño rojo, oro, amarillo y negro (el rojo es de mesas y fichas, nunca de una pérdida) ---------- */
 .theme-casino .room-lights::before {
   background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(236, 200, 95, 0.2) 9deg, transparent 20deg);
 }
 .theme-casino .room-lights::after {
-  background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(245, 240, 230, 0.12) 9deg, transparent 20deg);
+  background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(179, 18, 31, 0.16) 9deg, transparent 20deg);
 }
 .casino-title {
   background: linear-gradient(180deg, #f7e3a1 0%, #ecc85f 42%, #b8902f 100%);
@@ -1797,7 +1851,7 @@ main .grid > * {
 /* La mesa: paño con su textura y la baranda dorada arriba */
 .casino-felt {
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(31, 111, 84, 0.9) 0%, rgba(14, 59, 46, 0.95) 55%, #07231b 100%),
+    radial-gradient(120% 70% at 50% 0%, rgba(142, 21, 32, 0.9) 0%, rgba(74, 11, 18, 0.95) 55%, #170507 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
   border-top: 2px solid rgba(212, 175, 55, 0.55);
   box-shadow:
@@ -1856,7 +1910,7 @@ main .grid > * {
 /* El paño de blackjack: borde recto del lado del crupier, curva del lado de los jugadores, riel de cuero y filo de oro */
 .bj-mesa-felt {
   background:
-    radial-gradient(110% 80% at 50% 8%, #22785b 0%, #0f4632 52%, #08281d 100%),
+    radial-gradient(110% 80% at 50% 8%, #8e1520 0%, #5a0b12 52%, #2a0508 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.18  0 0 0 0 0.12  0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
   background-blend-mode: normal, overlay;
   border-radius: 26px 26px 50% 50% / 26px 26px 34% 34%;
@@ -1907,7 +1961,7 @@ main .grid > * {
 }
 .bj-stamp-mesa.is-push {
   color: #f5f0e6;
-  background: #1f6f54;
+  background: #8E1520;
   box-shadow: inset 0 0 0 2px rgba(236, 200, 95, 0.5);
 }
 /* Botones de casino: laca negra con canto de oro; el principal, en oro */
@@ -1960,7 +2014,7 @@ main .grid > * {
 /* El paño de la ruleta en la mesa del casino: verde con filos de oro y letras marfil */
 .mesa-casino .roulette-felt {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(31, 111, 84, 0.85), rgba(14, 59, 46, 0.95) 60%, #07231b);
+    radial-gradient(120% 90% at 50% 0%, rgba(142, 21, 32, 0.85), rgba(74, 11, 18, 0.95) 60%, #170507);
   box-shadow:
     inset 0 0 0 2px rgba(236, 200, 95, 0.6),
     0 24px 60px -24px rgba(0, 0, 0, 0.85);
@@ -2034,4 +2088,139 @@ main .grid > * {
   .slot-marquee .has-lever {
     flex-direction: column;
   }
+}
+
+/* La foto de base de cada apartado 3D (WorldProvider): aparece al instante al cambiar de apartado, con el mismo tono
+   oscuro de la escena y una leve llegada (como entrar al lugar); el lienzo se funde encima al cargar */
+.mundo-fondo { filter: brightness(0.74) saturate(1.04); }
+@keyframes mundo-llega {
+  from { opacity: 0.35; transform: scale(1.05); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mundo-fondo { animation: mundo-llega 900ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+}
+
+/* Máquina en reposo: la tira se ve quieta y nítida, y las ampolletas no corren */
+.slot-quieto .reel-blur { animation: none; filter: none; transform: translate3d(0, -8%, 0); }
+.slot-quieto .slot-bulb { animation: none; }
+.slot-quieto .reel-window:nth-child(2) .reel-blur { transform: translate3d(0, -22%, 0); }
+.slot-quieto .reel-window:nth-child(3) .reel-blur { transform: translate3d(0, -37%, 0); }
+/* Máquina mini (las tres del jackpot en el celular): sin rieles, que se tocarían con la vecina */
+@media (max-width: 559px) {
+  .slot-mini .slot-cabinet::before,
+  .slot-mini .slot-cabinet::after { display: none; }
+}
+/* La cartulina: un brillo suave que cruza la carta, como bajo la lámpara de la mesa */
+.playing-card-brillo {
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0%, transparent 34%, transparent 62%, rgba(255, 244, 214, 0.12) 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+/* El flipper (La noche): el gabinete dorado alrededor de la mesa, el panel de luces y los botones de las aletas */
+.flipper-gabinete {
+  background: linear-gradient(180deg, #3a1016, #12070a 60%, #090a0d);
+  box-shadow:
+    0 0 0 1.5px rgba(212, 175, 55, 0.8),
+    0 0 0 5px #0b0b0f,
+    0 0 0 6px rgba(212, 175, 55, 0.3),
+    0 0 40px rgba(228, 184, 83, 0.18),
+    0 40px 80px -30px rgba(0, 0, 0, 0.95);
+}
+.flipper-panel {
+  background: radial-gradient(120% 140% at 50% 0%, rgba(228, 184, 83, 0.16), transparent 60%), linear-gradient(180deg, #1c0a0e, #0b0b0f);
+  box-shadow: inset 0 0 0 1.5px rgba(236, 200, 95, 0.55), 0 20px 50px -25px rgba(0, 0, 0, 0.9);
+}
+.flipper-boton {
+  background: linear-gradient(180deg, #fcd98a, #c9962e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 0 #6b4a0c, 0 10px 18px -6px rgba(0, 0, 0, 0.8);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+.flipper-boton:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 0 #6b4a0c, 0 4px 10px -4px rgba(0, 0, 0, 0.8); }
+@media (hover: hover) and (pointer: fine) {
+  .slot-elegir:hover .slot-cabinet { box-shadow: 0 0 0 1.5px rgba(252, 217, 138, 0.95), 0 0 0 4px #0b0b0f, 0 0 0 5px rgba(252, 217, 138, 0.4), 0 0 32px rgba(228, 184, 83, 0.32); }
+}
+/* Rodillos cilíndricos: perspectiva en la ventana, las caras sobre el cilindro (se ven solo las de adelante) */
+/* Solo en las máquinas de alto fijo (CasinoStage): en la Frutillita la ventana toma su alto del contenido y con
+   container-type: size quedaba en cero (los rodillos desaparecían) */
+.slot-machine .reel-window { container-type: size; perspective: 260px; }
+.reel-cilindro { transform-style: preserve-3d; }
+.reel-cara { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+@keyframes reel-cae {
+  0% { transform: rotateX(-150deg); }
+  72% { transform: rotateX(7deg); }
+  88% { transform: rotateX(-2deg); }
+  100% { transform: rotateX(0deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reel-cilindro { animation: reel-cae 620ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+}
+/* Rodillos 3D: las ventanas quedan como vidrio sobre los cilindros (con su sombra arriba y abajo y el reflejo) */
+.reel-window-3d { background: transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.reel-window-3d::before { background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, transparent 26%, transparent 74%, rgba(0, 0, 0, 0.62) 100%); }
+.reel-window-3d::after { background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 32%, transparent 72%, rgba(255, 255, 255, 0.05)); }
+
+/* La de luces: la maquinita de feria. Gabinete con filo dorado, panel impreso de colores, lámparas de vidrio que se
+   encienden al pasar la luz, visor LED y botones redondos iluminados */
+.luces-gabinete {
+  background: linear-gradient(180deg, #2b0f1c, #12070b 55%, #0a0a0d);
+  box-shadow: 0 0 0 1.5px rgba(212, 175, 55, 0.75), 0 0 0 5px #0b0b0f, 0 0 0 6px rgba(212, 175, 55, 0.25), 0 30px 70px -30px rgba(0, 0, 0, 0.95);
+}
+.luces-panel {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 214, 102, 0.45), transparent 55%),
+    radial-gradient(80% 70% at 0% 100%, rgba(185, 62, 243, 0.55), transparent 60%),
+    radial-gradient(80% 70% at 100% 100%, rgba(103, 170, 255, 0.5), transparent 60%),
+    linear-gradient(160deg, #c2410c, #7c1d6f 55%, #1e3a8a);
+  box-shadow: inset 0 0 0 2px rgba(252, 217, 138, 0.7), inset 0 0 30px rgba(0, 0, 0, 0.45);
+}
+.luces-lampara {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.06) 45%), #1a0f24;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.55), inset 0 -3px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.2);
+  filter: saturate(0.55) brightness(0.62);
+  transition: filter 80ms linear, box-shadow 80ms linear;
+}
+.luces-lampara.is-on {
+  filter: none;
+  background: radial-gradient(circle at 50% 45%, #fffbe8, #ffd86b 45%, #f59e0b);
+  box-shadow: 0 0 0 2px #fff6cf, 0 0 18px 6px rgba(255, 214, 102, 0.9), 0 0 40px rgba(255, 180, 60, 0.6);
+}
+.luces-lampara.is-gana { animation: luces-gana 0.32s steps(2, end) 10; }
+.luces-lampara.is-cae { filter: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6); }
+@keyframes luces-gana {
+  0% { filter: none; box-shadow: 0 0 0 2px #fff6cf, 0 0 26px 10px rgba(255, 214, 102, 1); }
+  50% { filter: brightness(0.7); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4); }
+}
+.luces-siete { color: #e0203a; text-shadow: 0 0 1px #fcd98a, 0 1px 0 #7a0d18; }
+.luces-visor {
+  background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 60%), #0b0710;
+  box-shadow: inset 0 0 0 2px rgba(252, 217, 138, 0.55), inset 0 8px 24px rgba(0, 0, 0, 0.8);
+}
+.luces-titulo { color: #fcd98a; text-shadow: 0 0 10px rgba(228, 184, 83, 0.8), 0 0 22px rgba(255, 77, 94, 0.5); }
+.luces-led { background: #120306; box-shadow: inset 0 0 0 1px rgba(255, 77, 94, 0.35), inset 0 0 10px rgba(255, 77, 94, 0.18); }
+.luces-meson {
+  background: linear-gradient(180deg, #2a2b33, #121217);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+.luces-boton {
+  background: radial-gradient(circle at 50% 30%, #ffffff, #e7e2d6 60%, #bdb5a3);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18), 0 4px 0 #6b6455, 0 8px 14px -6px rgba(0, 0, 0, 0.8);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.luces-boton.is-apostado { background: radial-gradient(circle at 50% 30%, #fffbe8, #ffe08a 55%, #e4b853); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 4px 0 #8d6a00, 0 0 16px rgba(255, 214, 102, 0.7); }
+.luces-boton:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 1px 0 #6b6455; }
+.luces-boton:disabled { opacity: 0.6; }
+.luces-jugar {
+  background: linear-gradient(180deg, #8ef0b4, #22a061);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 5px 0 #11603a, 0 0 18px rgba(34, 160, 97, 0.45);
+  touch-action: manipulation;
+}
+.luces-jugar:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #11603a; }
+@media (prefers-reduced-motion: reduce) {
+  .luces-lampara.is-gana { animation: none; filter: none; box-shadow: 0 0 0 2px #fff6cf, 0 0 18px 6px rgba(255, 214, 102, 0.9); }
 }

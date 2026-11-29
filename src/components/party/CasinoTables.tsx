@@ -18,6 +18,9 @@ const STEP = 0.42;
 const RANK: Record<number, string> = { 11: "J", 12: "Q", 13: "K", 14: "A" };
 const rankOf = (c: Card) => RANK[c.rank] ?? String(c.rank);
 const isRed = (c: Card) => c.suit === "♥" || c.suit === "♦";
+/** Las caras clásicas de Adrian Kennard (CC0, public/cartas): S/H/D/C y el valor, como SA, H10 o DQ */
+const PINTA: Record<string, string> = { "♠": "S", "♥": "H", "♦": "D", "♣": "C" };
+export const cartaSvg = (c: Card) => `/cartas/${PINTA[c.suit] ?? "S"}${rankOf(c)}.svg`;
 
 export type BjHand = { id: string; name: string; cards: Card[]; doubled?: boolean; status?: string };
 
@@ -28,13 +31,10 @@ export const hostCardAt = (i: number) => FLIP_AT + 0.45 + (i - 2) * HIT_GAP;
 /** Milisegundos que tarda el host en cerrar (dar vuelta y pedir) desde que se revela la mano */
 export const bjRevealDuration = (dealer: Card[]) => Math.round((hostCardAt(Math.max(2, dealer.length)) + 0.5) * 1000);
 
-/** Carta de casino: índices en dos esquinas, pips o figura al centro; dorso con el logo. Se da vuelta en 3D. */
+/** Carta de casino: la cara clásica (figuras de verdad, CC0) con brillo de cartulina; dorso con el logo. Se da vuelta en 3D. */
 export function PlayingCard({ card, faceUp, size = "md", delay = 0, flipDelay, from, tilt = 0, startDown = false }: { card: Card; faceUp: boolean; size?: "sm" | "md" | "lg"; delay?: number; flipDelay?: number; from?: { x: number; y: number }; tilt?: number; startDown?: boolean }) {
   const reduce = useReducedMotion();
   const box = size === "lg" ? "h-40 w-28" : size === "sm" ? "h-[4.2rem] w-12" : "h-24 w-[4.25rem]";
-  const idx = size === "lg" ? "text-xl" : size === "sm" ? "text-[0.7rem]" : "text-sm";
-  const pip = size === "lg" ? "text-6xl" : size === "sm" ? "text-2xl" : "text-4xl";
-  const face = card.rank >= 11 && card.rank <= 13;
   return (
     <motion.span
       className={`relative inline-block shrink-0 ${box}`}
@@ -56,23 +56,9 @@ export function PlayingCard({ card, faceUp, size = "md", delay = 0, flipDelay, f
           className={`playing-card absolute inset-0 rounded-[9px] ${isRed(card) ? "text-[#B0173F]" : "text-[#121218]"}`}
           style={{ backfaceVisibility: "hidden" }}
         >
-          <span className={`absolute left-1.5 top-1 flex flex-col items-center font-black leading-none ${idx}`}>
-            <span>{rankOf(card)}</span>
-            <span className="text-[0.85em]">{card.suit}</span>
-          </span>
-          <span className={`absolute bottom-1 right-1.5 flex rotate-180 flex-col items-center font-black leading-none ${idx}`}>
-            <span>{rankOf(card)}</span>
-            <span className="text-[0.85em]">{card.suit}</span>
-          </span>
-          {face ? (
-            <span className="absolute inset-[18%_16%] grid place-items-center rounded-[5px] border border-current/40 bg-[linear-gradient(160deg,rgba(185,62,243,0.16),rgba(103,170,255,0.14))]">
-              <span className={`font-display font-black ${size === "sm" ? "text-lg" : size === "lg" ? "text-5xl" : "text-3xl"}`}>{rankOf(card)}</span>
-              <span className={`absolute right-1 top-0.5 ${size === "sm" ? "text-[0.6rem]" : "text-xs"}`}>{card.suit}</span>
-              <span aria-hidden className="absolute bottom-0.5 left-1 text-[0.6rem] opacity-70">♛</span>
-            </span>
-          ) : (
-            <span className={`absolute inset-0 grid place-items-center ${pip}`}>{card.suit}</span>
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cartaSvg(card)} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full select-none rounded-[9px]" />
+          <span aria-hidden className="playing-card-brillo pointer-events-none absolute inset-0 rounded-[9px]" />
         </span>
         {/* Dorso */}
         <span aria-label={faceUp ? undefined : "Carta boca abajo"} className="playing-card-back absolute inset-0 grid place-items-center rounded-[9px]" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
@@ -284,8 +270,8 @@ export function BlackjackTable({ dealer, hands, revealed, tv, bet }: { dealer: C
    (como la cámara de un casino en vivo) y cenital. La bola corre al revés, rebota en los rombos y cae al bolsillo.
    ===================================================================================================================== */
 
-/** Bolsillos de casino: verde paño (el cero), morado real (en vez de rojo) y negro laca */
-const POCKET = { verde: "#0E6B43", morado: "#6A1E92", negro: "#121217" };
+/** Bolsillos de casino: verde paño (el cero), rojo y negro laca */
+const POCKET = { verde: "#0E6B43", rojo: "#B3121F", negro: "#121217" };
 type View = "mesa" | "cenital";
 const VIEW_KEY = "tonight_ruleta_vista";
 
@@ -483,7 +469,7 @@ export function RouletteBoard({ numbers }: { numbers: number[] }) {
    ===================================================================================================================== */
 
 export type FeltChip = { id: string; tag: string; amount?: number };
-const FELT_FILL = { verde: "bg-[#0E6B43]", morado: "bg-[#6A1E92]", negro: "bg-[#121217]" };
+const FELT_FILL = { verde: "bg-[#0E6B43]", rojo: "bg-[#B3121F]", negro: "bg-[#121217]" };
 
 export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, disabled = false }: { chips: FeltChip[]; n: number | null; tv?: boolean; onBet?: (id: string) => void; vertical?: boolean; disabled?: boolean }) {
   const reduce = useReducedMotion();
@@ -493,7 +479,7 @@ export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, di
   const hit = (num: number) => (n === num ? "roulette-hit" : "");
   const outside: [string, string][] = [
     ["par", "Par"],
-    ["morado", "Morado"],
+    ["rojo", "Rojo"],
     ["negro", "Negro"],
     ["impar", "Impar"],
   ];
@@ -513,7 +499,7 @@ export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, di
         </div>
         <div className="mt-[2px] grid grid-cols-4 gap-[2px] font-bold text-white">
           {outside.map(([id, label]) => (
-            <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`border border-[#E4B853]/40 ${cellH} ${id === "morado" ? FELT_FILL.morado : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
+            <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`border border-[#E4B853]/40 ${cellH} ${id === "rojo" ? FELT_FILL.rojo : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
           ))}
         </div>
       </div>
@@ -534,7 +520,7 @@ export function RouletteFelt({ chips, n, tv = false, onBet, vertical = false, di
         ))}
         <div />
         {outside.map(([id, label]) => (
-          <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`col-span-3 border border-[#E4B853]/40 ${cellH} ${id === "morado" ? FELT_FILL.morado : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
+          <FeltCell ctx={ctx} key={id} id={id} label={label} aria={label.toLowerCase()} className={`col-span-3 border border-[#E4B853]/40 ${cellH} ${id === "rojo" ? FELT_FILL.rojo : id === "negro" ? FELT_FILL.negro : ""} ${lit(id)}`} />
         ))}
       </div>
     </div>

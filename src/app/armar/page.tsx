@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import { Metadata } from "next";
 import ArmarSection from "@/components/rooms/ArmarSection";
+import FotoWorld from "@/components/world/foto/FotoWorld";
 
 export const metadata: Metadata = {
   title: "La compra y la cuenta · Tonight",
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function ArmarPage() {
   return (
     <Suspense fallback={<div className="min-h-[60dvh]" />}>
-      <ArmarSection />
+      <FotoWorld lugar="sala">
+        <ArmarSection />
+      </FotoWorld>
     </Suspense>
   );
 }

@@ -6,6 +6,7 @@ import { useActiveCode } from "@/lib/useActiveCode";
 import { useCarreteStore } from "@/store/useCarreteStore";
 import { useLocale } from "@/lib/useLocale";
 import CarreteReturnSafe from "@/components/carrete/CarreteReturnSafe";
+import VolverAhora from "./VolverAhora";
 
 export default function SafeReturnHub() {
   const { code } = useActiveCode();
@@ -62,6 +63,9 @@ export default function SafeReturnHub() {
           </div>
         </div>
       </div>
+
+      {/* Pedir el viaje ya, con el destino guardado en el teléfono (V15) */}
+      <VolverAhora />
 
       {/* Módulo Principal de Retorno y Pool */}
       <CarreteReturnSafe store={store} />

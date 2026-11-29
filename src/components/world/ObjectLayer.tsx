@@ -27,16 +27,16 @@ const STYLE = {
     hint: "text-slate-300",
   },
   casino: {
-    escena: "border-[#D4AF37]/55 bg-[#07231B]/80 text-[#F5F0E6] shadow-[0_0_28px_-8px_rgba(212,175,55,0.75)] hover:border-[#ECC85F]",
-    fila: "border-[#D4AF37]/35 bg-[#0E3B2E]/75 text-[#F5F0E6] hover:border-[#ECC85F]/70",
-    on: "border-[#ECC85F]/80 bg-[#1F6F54]/75 text-[#F5F0E6]",
+    escena: "border-[#D4AF37]/55 bg-[#170507]/80 text-[#F5F0E6] shadow-[0_0_28px_-8px_rgba(212,175,55,0.75)] hover:border-[#ECC85F]",
+    fila: "border-[#D4AF37]/35 bg-[#4A0B12]/75 text-[#F5F0E6] hover:border-[#ECC85F]/70",
+    on: "border-[#ECC85F]/80 bg-[#8E1520]/75 text-[#F5F0E6]",
     primary: "casino-gold border-[#F7E3A1]/70 text-[#0B0B0F]",
     ring: "bg-[#ECC85F] shadow-[0_0_12px_2px_rgba(212,175,55,0.85)]",
     hint: "text-[#F5F0E6]/75",
   },
 } as const;
 
-function ObjectButton({ o, modo, on, pressable, theme, sound }: { o: StageOption; modo: Modo; on: boolean; pressable: boolean; theme: "neon" | "casino"; sound: keyof typeof sfx }) {
+function ObjectButton({ o, modo, on, pressable, theme, sound, compacto = false }: { o: StageOption; modo: Modo; on: boolean; pressable: boolean; theme: "neon" | "casino"; sound: keyof typeof sfx; compacto?: boolean }) {
   const world = useWorld();
   const s = STYLE[theme];
   const self = useRef<HTMLElement | null>(null);
@@ -62,7 +62,10 @@ function ObjectButton({ o, modo, on, pressable, theme, sound }: { o: StageOption
     ? // En la escena: una píldora con su punto de neón. `fixed` a propósito: la ubica el lienzo con transform, y
       // la cascada de entrada de página (.page-in) solo funde a quien contiene piezas fijas
       `world-object pointer-events-auto fixed left-0 top-0 flex min-h-[44px] max-w-[15rem] items-center gap-2 rounded-full border py-2 pl-2.5 pr-4 text-left backdrop-blur-md transition-[border-color,background-color,opacity] duration-200 ease-out [&:not([data-listo])]:opacity-0 data-[borde='1']:opacity-80 ${tone}`
-    : `world-object pointer-events-auto relative flex min-h-[3.5rem] min-w-[13rem] shrink-0 snap-start items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition-[border-color,background-color] duration-200 ease-out ${tone}`;
+    : compacto
+      ? // Bandeja del celular: dos por fila, solo icono y nombre (la pista sigue en el nombre accesible)
+        `world-object pointer-events-auto relative flex min-h-[3rem] basis-[calc(50%-0.25rem)] items-center gap-2 rounded-2xl border px-2.5 py-2 text-left backdrop-blur-md transition-[border-color,background-color] duration-200 ease-out ${tone}`
+      : `world-object pointer-events-auto relative flex min-h-[3.5rem] min-w-[13rem] shrink-0 snap-start items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition-[border-color,background-color] duration-200 ease-out ${tone}`;
   const inner = (
     <>
       {escena ? (
@@ -77,7 +80,7 @@ function ObjectButton({ o, modo, on, pressable, theme, sound }: { o: StageOption
       <span className="min-w-0 flex-1">
         <span className="block font-display text-sm font-extrabold leading-tight sm:text-base">{o.label}</span>
         {/* La pista es parte del nombre accesible (como en SectionStage); en la escena no se ve para no tapar el lugar */}
-        {o.hint && <span className={escena ? "sr-only" : `mt-0.5 block text-xs leading-snug ${o.primary ? "text-night-950/75" : s.hint}`}>{o.hint}</span>}
+        {o.hint && <span className={escena || compacto ? "sr-only" : `mt-0.5 block text-xs leading-snug ${o.primary ? "text-night-950/75" : s.hint}`}>{o.hint}</span>}
       </span>
       {o.busy && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />}
     </>
@@ -123,7 +126,9 @@ export function ObjectLayer({
   const world = useWorld();
   if (!world) return null;
   const anchored = new Set(world.room.anchors.map((a) => a.id));
-  const modo = (o: StageOption): Modo => (toolOpen ? "tira" : anchored.has(o.id) ? "escena" : "bandeja");
+  // En un celular, si el apartado lo pide, todas las opciones van a la bandeja (los objetos siguen a la vista)
+  const enBandeja = world.small && !!world.room.bandejaEnCelular;
+  const modo = (o: StageOption): Modo => (toolOpen ? "tira" : anchored.has(o.id) && !enBandeja ? "escena" : "bandeja");
   const row = options.some((o) => modo(o) !== "escena");
   return (
     // Una sola lista, en el orden de importancia de hoy (así también recorre el teclado); los botones de la escena
@@ -134,7 +139,7 @@ export function ObjectLayer({
       data-world-tray={!toolOpen && row ? "" : undefined}
       className={`no-scrollbar pointer-events-none fixed inset-x-0 z-30 flex snap-x gap-2 overflow-x-auto px-3 sm:px-6 lg:px-10 ${
         toolOpen ? "top-[calc(env(safe-area-inset-top,0px)+4rem)] lg:top-[4.5rem]" : "bottom-[calc(max(12px,env(safe-area-inset-bottom))+5.75rem)]"
-      }`}
+      } ${!toolOpen && enBandeja ? "flex-wrap justify-center gap-y-2" : ""}`}
     >
       {toolOpen && (
         <button
@@ -150,7 +155,7 @@ export function ObjectLayer({
         </button>
       )}
       {options.map((o) => (
-        <ObjectButton key={o.id} o={o} modo={modo(o)} on={active === o.id} pressable={active !== undefined} theme={theme} sound={sound} />
+        <ObjectButton key={o.id} o={o} modo={modo(o)} on={active === o.id} pressable={active !== undefined} theme={theme} sound={sound} compacto={!toolOpen && enBandeja} />
       ))}
     </nav>
   );

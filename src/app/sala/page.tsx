@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import SectionStage, { type StageOption } from "@/components/rooms/SectionStage";
+import { type StageOption } from "@/components/rooms/SectionStage";
+import WorldSectionStage from "@/components/world/WorldSectionStage";
+import FotoWorld from "@/components/world/foto/FotoWorld";
 import JoinCodeForm from "@/components/gateway/JoinCodeForm";
 import { useRoomActions } from "@/lib/useRoomActions";
 import { useActiveCode } from "@/lib/useActiveCode";
@@ -15,6 +17,14 @@ import { nightMoment } from "@/lib/nightMoment";
  * sus juegos y la compra con la cuenta.
  */
 export default function SalaPage() {
+  return (
+    <FotoWorld lugar="sala">
+      <SalaView />
+    </FotoWorld>
+  );
+}
+
+function SalaView() {
   const { code, hydrated } = useActiveCode();
   const room = hydrated && code && code !== SOLO ? code : null;
   const { busy, error, setError, create, join, solo } = useRoomActions();
@@ -57,7 +67,7 @@ export default function SalaPage() {
       ];
 
   return (
-    <SectionStage id="sala" video="sala" eyebrow={eyebrow} title="La sala" lines={lines} options={options} active={codeOpen ? "codigo" : null}>
+    <WorldSectionStage id="sala" video="sala" eyebrow={eyebrow} title="La sala" lines={lines} options={options} active={codeOpen ? "codigo" : null}>
       {codeOpen && !room && (
         <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+6.25rem)] z-30 mx-auto max-w-lg animate-rise-in sm:inset-x-6">
           <div className="surface relative overflow-hidden p-5 shadow-lift sm:p-6">
@@ -71,6 +81,6 @@ export default function SalaPage() {
           <span>{error}</span>
         </div>
       )}
-    </SectionStage>
+    </WorldSectionStage>
   );
 }

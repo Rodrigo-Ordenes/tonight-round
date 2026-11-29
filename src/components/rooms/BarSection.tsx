@@ -7,7 +7,9 @@ import Recetario from "@/components/bar/Recetario";
 import Diccionario from "@/components/bar/Diccionario";
 import PiscolometerSlider from "@/components/bar/PiscolometerSlider";
 import CintaTragos from "@/components/bar/CintaTragos";
-import SectionStage, { type StageOption } from "./SectionStage";
+import { type StageOption } from "./SectionStage";
+import WorldSectionStage from "@/components/world/WorldSectionStage";
+import { useWorld } from "@/components/world/WorldProvider";
 import { audioEffects } from "@/lib/audioEffects";
 import { useLocale } from "@/lib/useLocale";
 import { useActiveCode } from "@/lib/useActiveCode";
@@ -87,7 +89,9 @@ export default function BarSection() {
     [shopping],
   );
 
-  const open = (v: Estacion | null) => router.replace(v ? `/bar?ver=${v}` : "/bar", { scroll: false });
+  const world = useWorld();
+  // Con el mundo (3D) la cámara viaja y la URL la escribe el motor; sin él, como siempre
+  const open = (v: Estacion | null) => (world ? world.go(v ?? "barra") : router.replace(v ? `/bar?ver=${v}` : "/bar", { scroll: false }));
   const pickRecipe = (id: string) => {
     audioEffects.playBubble();
     setDraft({ recipeId: id, lines: [], scale: { kind: "vaso" } });
@@ -99,19 +103,27 @@ export default function BarSection() {
   const driver = me?.role === "driver";
   const onLog = me && !driver ? (label: string, ml: number, abv: number) => store.addConsumption(me.id, { label, ml, abv }) : undefined;
   const piscolometro = locale.countryCode === "CL" ? "Piscolómetro" : `${locale.drinks.stapleName}-metro`;
+  // «Sin alcohol» y el Diccionario son pestañas del Recetario: la estación activa es la carta
+  const enRecetario = ver === "recetario" || ver === "sinalcohol" || ver === "diccionario";
+  const activa = enRecetario ? "recetario" : ver;
 
   const options: StageOption[] = [
     { id: "preparar", label: "Lo que hay en la mesa", hint: "Dime qué tienen y te digo qué sale", icon: "🍸", onSelect: () => open("preparar") },
-    { id: "sinalcohol", label: "Sin alcohol", hint: "Para quien maneja o no toma", icon: "🍋", onSelect: () => open("sinalcohol") },
-    { id: "recetario", label: "Recetario", hint: "Todos los tragos, con medidas exactas", icon: "📖", onSelect: () => open("recetario") },
+    driver
+      ? { id: "recetario", label: "Recetario sin alcohol", hint: "Limonadas, mocktails y tónicas, con sus medidas", icon: "📖", onSelect: () => open("sinalcohol") }
+      : { id: "recetario", label: "Recetario", hint: "Todos los tragos, los sin alcohol y el diccionario", icon: "📖", onSelect: () => open("recetario") },
     { id: "piscolometro", label: piscolometro, hint: "La proporción justa, a tu gusto", icon: "🎚️", onSelect: () => open("piscolometro") },
-    { id: "diccionario", label: "Diccionario", hint: "Qué es cada cosa detrás de la barra", icon: "🗂️", onSelect: () => open("diccionario") },
     // Cuidado, a mano en la barra: cuánto tarda en bajar (no a quien maneja, que no toma) y los mitos de la caña
     ...(driver ? [] : [{ id: "tiempo", label: "¿En cuánto se me pasa?", hint: "Cuánto tarda en bajar lo que tomaste", icon: "⏳", href: "/tiempo" }]),
     { id: "mitos", label: "Mitos y verdades", hint: "Qué es cierto y qué no sobre la caña", icon: "💬", href: "/mitos" },
   ];
   // Quien maneja ve primero lo sin alcohol (y el barman se lo ofrece)
   if (driver) options.unshift(options.splice(1, 1)[0]);
+  const pestanas: { id: Estacion; label: string }[] = [
+    ...(driver ? [] : [{ id: "recetario" as const, label: "Todos" }]),
+    { id: "sinalcohol", label: "Sin alcohol" },
+    { id: "diccionario", label: "Diccionario" },
+  ];
 
   const lines: Record<Estacion | "hub", string[]> = {
     hub: driver
@@ -130,7 +142,7 @@ export default function BarSection() {
   };
 
   return (
-    <SectionStage id="bar" video="bar" eyebrow="El bar · tu barman esta noche" title={ver ? "La barra" : "El bar"} lines={lines[ver ?? "hub"]} options={options} active={ver} compact={!!ver}>
+    <WorldSectionStage id="bar" video="bar" eyebrow="El bar · tu barman esta noche" title={ver ? "La barra" : "El bar"} lines={lines[ver ?? "hub"]} options={options} active={activa} compact={!!ver}>
       {ver && (
         <div className="relative space-y-8 pt-6 pb-12">
           {ver === "preparar" && (
@@ -151,6 +163,15 @@ export default function BarSection() {
               basketPantry={pantryFromBasket(store.basket.items)}
             />
           )}
+          {enRecetario && (
+            <div role="tablist" aria-label="Recetario" className="flex flex-wrap gap-1.5">
+              {pestanas.map((t) => (
+                <button key={t.id} type="button" role="tab" aria-selected={ver === t.id} onClick={() => open(t.id)} className={`chip min-h-[44px] ${ver === t.id ? "chip-on" : ""}`}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
           {ver === "sinalcohol" && <CintaTragos onPick={pickRecipe} driver />}
           {ver === "recetario" && (
             <>
@@ -162,6 +183,6 @@ export default function BarSection() {
           {ver === "piscolometro" && <PiscolometerSlider />}
         </div>
       )}
-    </SectionStage>
+    </WorldSectionStage>
   );
 }

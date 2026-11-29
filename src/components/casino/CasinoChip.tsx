@@ -14,9 +14,9 @@ export type Denom = (typeof DENOMS)[number];
 const STYLE: Record<Denom, { base: string; stripe: string; text: string }> = {
   5: { base: "#F5F0E6", stripe: "#1E5BB8", text: "#0B0B0F" },
   10: { base: "#1E5BB8", stripe: "#F5F0E6", text: "#F5F0E6" },
-  25: { base: "#1F6F54", stripe: "#F5F0E6", text: "#F5F0E6" },
+  25: { base: "#8E1520", stripe: "#F5F0E6", text: "#F5F0E6" },
   50: { base: "#0B0B0F", stripe: "#D4AF37", text: "#ECC85F" },
-  100: { base: "#5E1F86", stripe: "#ECC85F", text: "#F7E3A1" },
+  100: { base: "#F2C230", stripe: "#0B0B0F", text: "#0B0B0F" },
 };
 /** La ficha más grande que cabe en un monto (para dibujar pilas que se lean) */
 export const denomFor = (amount: number): Denom => ([...DENOMS].reverse().find((d) => amount >= d) ?? 5) as Denom;
@@ -87,7 +87,7 @@ export function ChipRack({ onPick, disabled = false, selected, label = "Fichas" 
           onClick={() => onPick(d)}
           aria-label={`Ficha de ${d}`}
           aria-pressed={selected === undefined ? undefined : selected === d}
-          className={`relative h-12 w-12 rounded-full transition-[filter,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14 ${selected === d ? "ring-2 ring-[#F7E3A1] ring-offset-2 ring-offset-[#07231B]" : ""}`}
+          className={`relative h-12 w-12 rounded-full transition-[filter,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14 ${selected === d ? "ring-2 ring-[#F7E3A1] ring-offset-2 ring-offset-[#170507]" : ""}`}
           initial={reduce ? false : { y: 14, opacity: 0 }}
           animate={{ y: selected === d ? -6 : 0, opacity: 1 }}
           whileTap={reduce || disabled ? undefined : { y: -10, scale: 0.94 }}

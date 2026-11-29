@@ -28,6 +28,12 @@
       "purpose": "any"
     },
     {
+      "src": "/icon/512m",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
@@ -40,12 +46,22 @@
       "url": "/bar"
     },
     {
-      "name": "Juegos",
-      "url": "/juegos"
+      "name": "Sala",
+      "url": "/sala"
     },
     {
       "name": "Música",
       "url": "/musica"
+    },
+    {
+      "name": "Volver seguro",
+      "short_name": "Volver",
+      "url": "/seguridad"
     }
+  ],
+  "id": "/",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }

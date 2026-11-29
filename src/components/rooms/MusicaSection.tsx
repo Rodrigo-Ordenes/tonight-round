@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Heart, Link2, Pause, Play, Sparkles, Wand2 } from "lucide-react";
-import SectionStage, { type StageOption } from "./SectionStage";
+import { type StageOption } from "./SectionStage";
+import WorldSectionStage from "@/components/world/WorldSectionStage";
 import RoomVideo from "./RoomVideo";
 import { sfx } from "./sfx";
 import VinylAlbumCard from "@/components/ui/vinyl-album-card";
@@ -108,7 +109,7 @@ export default function MusicaSection() {
     : [`Lo que elijas suena para toda la sala ${code}.`, "Cualquiera puede sumar canciones a la fila desde su celular.", `El DJ automático lee la hora y el ritmo de la sala (${pulse.toFixed(1)} tragos por persona en la última hora).`];
 
   return (
-    <SectionStage id="musica" video="musica" eyebrow={moment.eyebrow} title="La pista" lines={lines} options={options} sound="scratch" active={sounding ? "pausa" : null}>
+    <WorldSectionStage id="musica" video="musica" eyebrow={moment.eyebrow} title="La pista" lines={lines} options={options} sound="scratch" active={sounding ? "pausa" : null}>
       <div className="space-y-12 pt-8 pb-12">
         {/* La cabina: lo que suena, las tornamesas y el DJ */}
         <section aria-labelledby="cabina-title" className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -288,6 +289,6 @@ export default function MusicaSection() {
           <p className="text-xs text-slate-500">DJ del {locale.terminology.partyName.toLowerCase()} · ambientes con playlists oficiales de Spotify.</p>
         </section>
       </div>
-    </SectionStage>
+    </WorldSectionStage>
   );
 }

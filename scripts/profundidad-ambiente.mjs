@@ -12,8 +12,11 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const require = createRequire(path.join(process.cwd(), "noop.js"));
-const { pipeline, RawImage, env } = await import(require.resolve("@huggingface/transformers"));
-const sharp = (await import(require.resolve("sharp"))).default;
+// Según la versión de Node, el módulo llega directo o envuelto en `default`
+const tf = await import(require.resolve("@huggingface/transformers"));
+const { pipeline, RawImage, env } = tf.pipeline ? tf : tf.default;
+const sharpMod = await import(require.resolve("sharp"));
+const sharp = sharpMod.default ?? sharpMod;
 
 env.cacheDir = path.resolve("./models");
 const [, , dir, ...names] = process.argv;

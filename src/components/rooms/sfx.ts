@@ -57,7 +57,7 @@ function noise(c: AudioContext, t: number, dur: number, type: BiquadFilterType, 
   s.start(t);
 }
 
-export const sfx = {
+const raw = {
   /** Hielo que choca en el vaso */
   clink() {
     const c = audio();
@@ -141,4 +141,26 @@ export const sfx = {
     noise(c, c.currentTime, 0.42, "lowpass", 300, 0.06, 2600);
     buzz(12);
   },
+};
+
+/**
+ * Cada sonido despierta el audio dentro del toque (los navegadores solo lo permiten ahí), pero arma sus nodos después de
+ * que la página pinta la respuesta: así el toque nunca espera al audio. La demora es de un cuadro, inaudible.
+ */
+function afterPaint<A extends unknown[]>(play: (...a: A) => void) {
+  return (...a: A) => {
+    if (audioEffects.isMuted()) return;
+    audio();
+    requestAnimationFrame(() => window.setTimeout(() => play(...a), 0));
+  };
+}
+
+export const sfx = {
+  clink: afterPaint(raw.clink),
+  chip: afterPaint(raw.chip),
+  scratch: afterPaint(raw.scratch),
+  card: afterPaint(raw.card),
+  chips: afterPaint(raw.chips),
+  ball: afterPaint(raw.ball),
+  whoosh: afterPaint(raw.whoosh),
 };
