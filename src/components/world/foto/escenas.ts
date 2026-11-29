@@ -33,7 +33,8 @@ export const ESCENA_CASINO: FotoEscena = {
     { id: "jackpot", u: 0.83, v: 0.68, d: 0.012 },
     { id: "blackjack", u: 0.66, v: 0.47, d: 0.02, cerca: "casino-blackjack" }, // al acercarse, su mesa (Pexels 6664144)
     { id: "ruleta", u: 0.8, v: 0.5, d: 0.012, cerca: "casino-ruleta" },
-    { id: "flipper", u: 0.72, v: 0.3, d: 0.094 }, // al fondo, bajo las luces del techo // al acercarse, la rueda (Pexels 7594187)
+    { id: "flipper", u: 0.72, v: 0.3, d: 0.094 }, // al fondo, bajo las luces del techo
+    { id: "luces", u: 0.6, v: 0.36, d: 0.075 }, // al fondo, la maquinita de luces // al acercarse, la rueda (Pexels 7594187)
   ],
 };
 

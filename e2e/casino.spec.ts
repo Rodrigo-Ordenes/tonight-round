@@ -142,3 +142,32 @@ test("Ruleta en la mesa: fichas en el paño, la bola gira y la mesa paga", async
   await expect(mesa.getByRole("list", { name: "Tus últimas bolas" }).getByRole("listitem")).toHaveCount(1, { timeout: 15_000 });
   await expect(mesa.getByRole("button", { name: "Repetir apuesta" })).toBeEnabled();
 });
+
+// Las máquinas del casino a solas: sus rodillos y lámparas se ven con alto de verdad (una regla de CSS dejó una vez los
+// de la Frutillita en cero) y se puede jugar
+test.describe("Máquinas del casino", () => {
+  const alto = async (page: Page, sel: string) => Math.min(...(await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))));
+  test("la Frutillita muestra sus rodillos y tira", async ({ page }) => {
+    await page.addInitScript(SEEN);
+    await page.goto("/casino/frutillita");
+    await expect(page.locator(".fruta-cell").first()).toBeVisible();
+    expect(await alto(page, ".fruta-cell")).toBeGreaterThan(30);
+    await page.getByRole("button", { name: /Tirar$/ }).last().click();
+    await expect(page.getByRole("button", { name: /Tirar$/ }).last()).toBeEnabled({ timeout: 20_000 });
+  });
+  test("la tragamonedas muestra sus tres rodillos", async ({ page }) => {
+    await page.addInitScript(SEEN);
+    await page.goto("/casino/tragamonedas");
+    await expect(page.locator(".reel-window")).toHaveCount(3);
+    expect(await alto(page, ".reel-window")).toBeGreaterThan(40);
+  });
+  test("la de luces tiene sus 24 lámparas, apuesta y juega", async ({ page }) => {
+    await page.addInitScript(SEEN);
+    await page.goto("/casino/luces");
+    await expect(page.locator(".luces-lampara")).toHaveCount(24);
+    expect(await alto(page, ".luces-lampara")).toBeGreaterThan(20);
+    await page.getByRole("button", { name: /Apostar a Cereza/ }).click();
+    await page.getByRole("button", { name: /Jugar · 1/ }).click();
+    await expect(page.locator(".luces-visor [aria-live]")).toHaveText(/Paga|Cayó en/, { timeout: 15_000 });
+  });
+});

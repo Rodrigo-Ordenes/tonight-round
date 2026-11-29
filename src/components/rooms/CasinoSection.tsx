@@ -26,6 +26,7 @@ export default function CasinoSection() {
     { id: "tragabar", label: "Tragabar", hint: "La máquina con los tragos de la casa", icon: "🍹", href: "/casino/tragabar" },
     { id: "jackpot", label: "El jackpot", hint: "El pozo que crece con cada tirada", icon: "💰", href: "/casino/jackpot" },
     { id: "flipper", label: "El flipper", hint: "La noche: aletas, parachoques y la pista", icon: "🕹️", href: "/casino/flipper" },
+    { id: "luces", label: "La de luces", hint: "La maquinita de feria: la luz corre y se detiene", icon: "💡", href: "/casino/luces" },
     { id: "mesas", label: "Todas las mesas", hint: "Aquí mismo o en la TV con los celulares de tu sala", icon: "📺", onSelect: () => document.getElementById("mesas")?.scrollIntoView({ behavior: "smooth", block: "start" }) },
   ];
   const lines = store.isSolo

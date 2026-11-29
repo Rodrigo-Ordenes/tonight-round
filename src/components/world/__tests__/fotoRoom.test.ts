@@ -42,7 +42,7 @@ describe("apartados fotográficos", () => {
   });
 
   it("el casino lleva cada mesa a su página y la persona se acerca a ella", () => {
-    for (const m of ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot", "flipper"]) {
+    for (const m of ["blackjack", "ruleta", "frutillita", "tragamonedas", "tragabar", "jackpot", "flipper", "luces"]) {
       expect(resolveView(CASINO_FOTO, `/casino/${m}`)).toBe(m);
       expect(CASINO_FOTO.viewpoints[m].position[2]).toBeLessThan(CASINO_FOTO.viewpoints.piso.position[2]);
     }

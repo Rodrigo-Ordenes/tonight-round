@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import MesaCasino from "@/components/casino/MesaCasino";
 import type { LiveGame } from "@/lib/carreteState";
 
-const MESAS: Record<string, { game: LiveGame | "flipper"; title: string }> = {
+const MESAS: Record<string, { game: LiveGame | "flipper" | "luces"; title: string }> = {
   blackjack: { game: "blackjack", title: "Blackjack" },
   ruleta: { game: "ruleta", title: "La ruleta" },
   frutillita: { game: "frutillita", title: "La Frutillita" },
@@ -12,6 +12,7 @@ const MESAS: Record<string, { game: LiveGame | "flipper"; title: string }> = {
   tragabar: { game: "tragabar", title: "Tragabar" },
   jackpot: { game: "jackpot", title: "El jackpot" },
   flipper: { game: "flipper", title: "La noche (flipper)" },
+  luces: { game: "luces", title: "La de luces" },
 };
 
 export const dynamicParams = false;
