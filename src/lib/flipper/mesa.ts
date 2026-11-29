@@ -53,7 +53,8 @@ export const PAREDES: Segmento[] = [
   seg(GOMAS_TRI[1][1], GOMAS_TRI[1][2]),
   // El desviador de la órbita: la bola que da la vuelta por arriba cae a los carriles y los parachoques (en vez de
   // bajar pegada a la pared izquierda directo a las aletas)
-  seg(P(36, 108), P(98, 150)),
+  // (termina lejos del primer poste: entre ambos pasa la bola holgada, sin una «V» donde encajarse)
+  seg(P(34, 112), P(80, 146)),
   // Postes de los carriles de arriba
   ...[112, 152, 192, 232, 272, 312].map((x) => seg(P(x, 108), P(x, 146))),
 ];

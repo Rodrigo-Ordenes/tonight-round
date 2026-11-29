@@ -171,4 +171,37 @@ describe("la partida", () => {
         }
       }
   });
+  it("jugando al azar, la bola no se atrapa en ningún rincón (casi nunca hace falta destrabarla)", () => {
+    // Semilla fija para que la prueba sea estable
+    let s = 7;
+    const azar = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const original = Math.random;
+    Math.random = azar;
+    try {
+      let destrabes = 0;
+      const lugares: Record<string, number> = {};
+      for (let k = 0; k < 30; k++) {
+        const m = nuevaPartida();
+        let izq = false;
+        let der = false;
+        for (let t = 0; t < 60_000 && !m.terminada; t += 16) {
+          if (m.enCarril) {
+            m.carga = azar();
+            lanzar(m);
+          }
+          if (azar() < 0.04) izq = !izq;
+          if (azar() < 0.04) der = !der;
+          if (avanzar(m, { izq, der, lanzar: false }, 16).includes("empuje")) {
+            destrabes++;
+            const key = `${Math.round(m.bola.p.x / 20)},${Math.round(m.bola.p.y / 20)}`;
+            lugares[key] = (lugares[key] ?? 0) + 1;
+          }
+        }
+      }
+      expect(destrabes).toBeLessThan(20);
+      expect(Math.max(0, ...Object.values(lugares))).toBeLessThan(8);
+    } finally {
+      Math.random = original;
+    }
+  });
 });

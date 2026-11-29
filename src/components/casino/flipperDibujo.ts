@@ -27,15 +27,16 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
   const g = c.getContext("2d")!;
   g.scale(escala, escala);
 
-  // Paño: rojo profundo hacia negro, con un halo cálido arriba
+  // Paño impreso, como una mesa real: cielo de noche índigo arriba, morado al medio y rojo de casino abajo
   const fondo = g.createLinearGradient(0, 0, 0, MESA_H);
-  fondo.addColorStop(0, "#2a0a10");
-  fondo.addColorStop(0.55, "#16060a");
-  fondo.addColorStop(1, "#08070b");
+  fondo.addColorStop(0, "#1c1a5e");
+  fondo.addColorStop(0.42, "#3b1460");
+  fondo.addColorStop(0.75, "#5c1130");
+  fondo.addColorStop(1, "#2a0710");
   g.fillStyle = fondo;
   g.fillRect(0, 0, MESA_W, MESA_H);
   const halo = g.createRadialGradient(200, 150, 10, 200, 150, 320);
-  halo.addColorStop(0, "rgba(228,184,83,0.16)");
+  halo.addColorStop(0, "rgba(228,184,83,0.22)");
   halo.addColorStop(1, "rgba(228,184,83,0)");
   g.fillStyle = halo;
   g.fillRect(0, 0, MESA_W, MESA_H);
@@ -109,7 +110,8 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
     g.beginPath();
     g.arc(l.x, l.y, 5.5, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = l.c === "oro" ? "rgba(252,217,138,0.13)" : l.c === "neon" ? "rgba(103,170,255,0.13)" : "rgba(185,62,243,0.13)";
+    // Insertos de vidrio de color: se ven aunque estén apagados, como en una mesa real
+    g.fillStyle = l.c === "oro" ? "rgba(252,217,138,0.38)" : l.c === "neon" ? "rgba(120,190,255,0.38)" : "rgba(214,110,255,0.38)";
     g.beginPath();
     g.arc(l.x, l.y, 4.5, 0, Math.PI * 2);
     g.fill();
@@ -121,7 +123,7 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
   for (let i = 0; i < 24; i++) {
     g.rotate((Math.PI * 2) / 24);
     const ray = g.createLinearGradient(0, 0, 0, -150);
-    ray.addColorStop(0, i % 2 ? "rgba(185,62,243,0.16)" : "rgba(103,170,255,0.14)");
+    ray.addColorStop(0, i % 2 ? "rgba(214,110,255,0.42)" : "rgba(120,190,255,0.38)");
     ray.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = ray;
     g.beginPath();
@@ -146,7 +148,7 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
   // Las lámparas apagadas alrededor de la pista
   for (let i = 0; i < 12; i++) {
     const t = (i / 12) * Math.PI * 2;
-    g.fillStyle = "rgba(252,217,138,0.14)";
+    g.fillStyle = "rgba(252,217,138,0.4)";
     g.beginPath();
     g.arc(Math.cos(t) * 46, Math.sin(t) * 46, 4, 0, Math.PI * 2);
     g.fill();
@@ -174,7 +176,7 @@ export function pintarFondo(escala: number, paredes = true): HTMLCanvasElement {
     [190, 520, 0],
     [190, 548, 0],
   ] as const)
-    flecha(x, y, a, "rgba(103,170,255,0.22)");
+    flecha(x, y, a, "rgba(120,190,255,0.55)");
 
   // Letrero de la mesa
   g.textAlign = "center";
